@@ -1,0 +1,42 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
+  CLIENT_URLS: z.string().default('http://localhost:3000,http://localhost:5173'),
+  STOREFRONT_URL: z.string().url().default('http://localhost:3000'),
+  ASSET_BASE_URL: z.string().url().default('http://localhost:5000'),
+  UPLOAD_DIR: z.string().default('uploads'),
+  MAX_UPLOAD_MB: z.coerce.number().positive().default(8),
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  JWT_ACCESS_EXPIRES: z.string().default('15m'),
+  JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().positive().default(30),
+  MAX_LOGIN_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  LOCK_MINUTES: z.coerce.number().int().positive().default(15),
+  SEED_ADMIN_NAME: z.string().default('Super Admin'),
+  SEED_ADMIN_EMAIL: z.string().email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Invalid environment configuration:');
+  for (const issue of parsed.error.issues) {
+    console.error(`  - ${issue.path.join('.')}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+const data = parsed.data;
+
+export const env = {
+  ...data,
+  isProd: data.NODE_ENV === 'production',
+  clientUrls: data.CLIENT_URLS.split(',').map((u) => u.trim()).filter(Boolean),
+  assetBaseUrl: data.ASSET_BASE_URL.replace(/\/+$/, ''),
+  storefrontUrl: data.STOREFRONT_URL.replace(/\/+$/, ''),
+};

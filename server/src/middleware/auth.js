@@ -1,0 +1,65 @@
+import { User } from '../models/User.js';
+import { ApiError } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { verifyAccessToken } from '../utils/tokens.js';
+
+function extractBearer(req) {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+  return scheme === 'Bearer' && token ? token : null;
+}
+
+async function resolveUser(token) {
+  const payload = verifyAccessToken(token);
+  const user = await User.findById(payload.sub).populate('role', 'name slug permissions');
+
+  if (!user || user.tokenVersion !== payload.v) {
+    throw ApiError.unauthorized('Session is no longer valid');
+  }
+  return user;
+}
+
+/** Requires a valid access token. Sets req.user. */
+export const authenticate = asyncHandler(async (req, _res, next) => {
+  const token = extractBearer(req);
+  if (!token) throw ApiError.unauthorized();
+
+  req.user = await resolveUser(token);
+  next();
+});
+
+/** Sets req.user when a valid token is sent, otherwise continues as guest. (Guest checkout.) */
+export const optionalAuth = asyncHandler(async (req, _res, next) => {
+  const token = extractBearer(req);
+  if (!token) return next();
+
+  try {
+    req.user = await resolveUser(token);
+  } catch {
+    // Invalid token on an optional route is treated as a guest.
+  }
+  next();
+});
+
+/** Laravel's `is_admin` middleware: a super admin, or anyone holding at least one permission. */
+export const requireAdmin = (req, _res, next) => {
+  if (!req.user) return next(ApiError.unauthorized());
+  if (!req.user.hasAdminAccess()) return next(ApiError.forbidden('You do not have admin access.'));
+  next();
+};
+
+/** Laravel's FinanceAccess middleware: a super admin, or anyone holding a finance_* permission. */
+export const requireFinanceAccess = (req, _res, next) => {
+  if (!req.user) return next(ApiError.unauthorized());
+  if (!req.user.hasFinanceAccess()) return next(ApiError.forbidden('You do not have access to Finance.'));
+  next();
+};
+
+/** Equivalent of Laravel's `can:xxx` middleware. Passes if the user has ANY of the permissions. */
+export const requirePermission =
+  (...permissions) =>
+  (req, _res, next) => {
+    if (!req.user) return next(ApiError.unauthorized());
+    if (!permissions.some((p) => req.user.can(p))) return next(ApiError.forbidden());
+    next();
+  };

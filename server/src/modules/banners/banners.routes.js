@@ -1,0 +1,42 @@
+import { Router } from 'express';
+import { Banner } from '../../models/Banner.js';
+import { validate } from '../../middleware/validate.js';
+import { requirePermission } from '../../middleware/auth.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { createCrud } from '../../utils/crudFactory.js';
+import { withId } from '../../utils/serialize.js';
+import { deleteImages, imageUrls } from '../../services/imageService.js';
+import { idParams, listQuery } from '../../validators/common.js';
+import { createBannerSchema, publicBannerQuery, updateBannerSchema } from './banners.schema.js';
+
+const serialize = (b) => ({ ...b, imageUrls: imageUrls(b.image), mobileImageUrls: imageUrls(b.mobileImage) });
+
+const crud = createCrud({
+  Model: Banner,
+  label: 'Banner',
+  searchFields: ['title'],
+  filterFields: ['bannerType'],
+  sortFields: ['sortOrder', 'createdAt', 'title'],
+  serialize,
+  afterDelete: (doc) => deleteImages([doc.image, doc.mobileImage]),
+  afterUpdate: (before, after) =>
+    deleteImages([before.image, before.mobileImage].filter((f) => f && f !== after.image && f !== after.mobileImage)),
+});
+
+export const publicRoutes = Router();
+publicRoutes.get(
+  '/',
+  validate({ query: publicBannerQuery }),
+  asyncHandler(async (req, res) => {
+    const filter = { isActive: true, ...(req.query.type ? { bannerType: req.query.type } : {}) };
+    const rows = await Banner.find(filter).sort({ sortOrder: 1, _id: -1 }).lean();
+    res.json({ success: true, data: rows.map((r) => serialize(withId(r))) });
+  })
+);
+
+export const adminRoutes = Router();
+adminRoutes.get('/', requirePermission('banners.view'), validate({ query: listQuery }), crud.list);
+adminRoutes.post('/', requirePermission('banners.create'), validate(createBannerSchema), crud.create);
+adminRoutes.get('/:id', requirePermission('banners.view'), validate({ params: idParams }), crud.get);
+adminRoutes.put('/:id', requirePermission('banners.edit'), validate({ params: idParams, ...updateBannerSchema }), crud.update);
+adminRoutes.delete('/:id', requirePermission('banners.delete'), validate({ params: idParams }), crud.remove);

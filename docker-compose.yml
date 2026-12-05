@@ -1,0 +1,46 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: likeyshop-mongo
+    # Single-node replica set: required for MongoDB transactions (finance, stock, orders).
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }"
+          | grep -qx 1
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./server
+      target: dev
+    container_name: likeyshop-api
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - ./server/.env
+    environment:
+      # Inside the Docker network the DB host is "mongo".
+      MONGO_URI: mongodb://mongo:27017/likeyshop?replicaSet=rs0
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    command: npm run dev
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

@@ -1,0 +1,53 @@
+import { Router } from 'express';
+import { authenticate, requireAdmin } from '../middleware/auth.js';
+import authRoutes from '../modules/auth/auth.routes.js';
+import { adminRoutes as categoryAdmin, publicRoutes as categoryPublic } from '../modules/categories/categories.routes.js';
+import { adminRoutes as productAdmin, publicRoutes as productPublic } from '../modules/products/products.routes.js';
+import { adminRoutes as bannerAdmin, publicRoutes as bannerPublic } from '../modules/banners/banners.routes.js';
+import { adminRoutes as couponAdmin, publicRoutes as couponPublic } from '../modules/coupons/coupons.routes.js';
+import { adminRoutes as shippingAdmin, publicRoutes as shippingPublic } from '../modules/shipping/shipping.routes.js';
+import { adminRoutes as settingsAdmin, publicRoutes as settingsPublic } from '../modules/settings/settings.routes.js';
+import { adminRoutes as orderAdmin } from '../modules/orders/orders.routes.js';
+import cartRoutes from '../modules/cart/cart.routes.js';
+import checkoutRoutes from '../modules/checkout/checkout.routes.js';
+import trackingRoutes from '../modules/tracking/tracking.routes.js';
+import accountRoutes from '../modules/account/account.routes.js';
+import { adminRoutes as incompleteAdmin, publicRoutes as leadsPublic } from '../modules/incomplete/incomplete.routes.js';
+import uploadRoutes from '../modules/uploads/uploads.routes.js';
+
+const router = Router();
+
+router.get('/health', (_req, res) => {
+  res.json({ success: true, status: 'ok', time: new Date().toISOString() });
+});
+
+/* ---------------------------- public (storefront) ---------------------------- */
+router.use('/auth', authRoutes);
+router.use('/categories', categoryPublic);
+router.use('/products', productPublic);
+router.use('/banners', bannerPublic);
+router.use('/coupons', couponPublic);
+router.use('/shipping-zones', shippingPublic);
+router.use('/settings', settingsPublic);
+router.use('/cart', cartRoutes);
+router.use('/checkout', checkoutRoutes);
+router.use('/leads', leadsPublic);
+router.use('/track', trackingRoutes);
+router.use('/account', accountRoutes);
+
+/* ------------------------------ admin (staff only) ------------------------------ */
+const admin = Router();
+admin.use(authenticate, requireAdmin);
+admin.use('/categories', categoryAdmin);
+admin.use('/products', productAdmin);
+admin.use('/banners', bannerAdmin);
+admin.use('/coupons', couponAdmin);
+admin.use('/shipping-zones', shippingAdmin);
+admin.use('/settings', settingsAdmin);
+admin.use('/orders', orderAdmin);
+admin.use('/incomplete-orders', incompleteAdmin);
+admin.use('/uploads', uploadRoutes);
+
+router.use('/admin', admin);
+
+export default router;

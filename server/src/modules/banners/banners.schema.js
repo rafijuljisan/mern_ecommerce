@@ -1,0 +1,16 @@
+import { z } from 'zod';
+import { imageKey, sortOrder } from '../../validators/common.js';
+
+const base = z.object({
+  title: z.string().trim().max(255).nullable().optional(),
+  linkUrl: z.string().trim().max(255).nullable().optional(),
+  image: imageKey,
+  mobileImage: imageKey.nullable().optional(),
+  bannerType: z.string().trim().min(1).max(50).default('slider'),
+  sortOrder: sortOrder.default(0),
+  isActive: z.boolean().default(true),
+});
+
+export const createBannerSchema = { body: base };
+export const updateBannerSchema = { body: base.partial() };
+export const publicBannerQuery = z.object({ type: z.string().trim().max(50).optional() });
