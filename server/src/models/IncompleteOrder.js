@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 import { moneySetter } from '../utils/money.js';
 
 const { Schema } = mongoose;
@@ -57,5 +58,7 @@ const incompleteOrderSchema = new Schema(
   },
   { timestamps: true }
 );
+
+incompleteOrderSchema.plugin(numericIdPlugin);
 
 export const IncompleteOrder = mongoose.model('IncompleteOrder', incompleteOrderSchema);

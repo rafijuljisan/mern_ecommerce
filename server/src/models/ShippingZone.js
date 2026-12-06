@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 import { moneySetter } from '../utils/money.js';
 
 export const COURIERS = ['steadfast', 'pathao', 'redx', 'carrybee'];
@@ -17,5 +18,7 @@ const shippingZoneSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+shippingZoneSchema.plugin(numericIdPlugin);
 
 export const ShippingZone = mongoose.model('ShippingZone', shippingZoneSchema);

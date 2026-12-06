@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 import { moneySetter } from '../utils/money.js';
 
 const { Schema } = mongoose;
@@ -111,5 +112,7 @@ productSchema.pre('save', function deriveStock(next) {
   }
   next();
 });
+
+productSchema.plugin(numericIdPlugin);
 
 export const Product = mongoose.model('Product', productSchema);

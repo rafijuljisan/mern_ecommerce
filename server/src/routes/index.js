@@ -9,6 +9,7 @@ import { adminRoutes as shippingAdmin, publicRoutes as shippingPublic } from '..
 import { adminRoutes as settingsAdmin, publicRoutes as settingsPublic } from '../modules/settings/settings.routes.js';
 import { adminRoutes as orderAdmin } from '../modules/orders/orders.routes.js';
 import cartRoutes from '../modules/cart/cart.routes.js';
+import v1Routes from '../modules/v1/routes.js';
 import checkoutRoutes from '../modules/checkout/checkout.routes.js';
 import trackingRoutes from '../modules/tracking/tracking.routes.js';
 import accountRoutes from '../modules/account/account.routes.js';
@@ -30,6 +31,9 @@ router.use('/coupons', couponPublic);
 router.use('/shipping-zones', shippingPublic);
 router.use('/settings', settingsPublic);
 router.use('/cart', cartRoutes);
+
+// The existing Flutter admin app's API contract (Laravel-compatible): /api/v1/*
+router.use('/v1', v1Routes);
 router.use('/checkout', checkoutRoutes);
 router.use('/leads', leadsPublic);
 router.use('/track', trackingRoutes);

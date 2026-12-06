@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 import { moneySetter } from '../utils/money.js';
 import { STATUS_FLOW } from '../config/orderStatus.js';
 import { generateOrderNumber } from '../services/orderNumber.js';
+import { nextIds } from '../utils/sequence.js';
 
 const { Schema } = mongoose;
 const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model, default: null });
@@ -9,6 +11,7 @@ const money = (extra = {}) => ({ type: Number, set: moneySetter, ...extra });
 
 // Order lines are an immutable snapshot of what the customer bought, so they live inside the order.
 const itemSchema = new Schema({
+  numericId: { type: Number, index: true }, // Laravel order_items.id, used by the mobile API
   product: ref('Product'),
   variantId: { type: Schema.Types.ObjectId, default: null },
   productName: { type: String, required: true, trim: true, maxlength: 255 },
@@ -128,10 +131,20 @@ orderSchema.index({ isFlagged: 1 });
 orderSchema.pre('validate', async function assignOrderNumber(next) {
   try {
     if (this.isNew && !this.orderNumber) this.orderNumber = await generateOrderNumber();
+
+    const missing = this.items.filter((i) => i.numericId == null);
+    if (missing.length) {
+      const first = await nextIds('OrderItem', missing.length);
+      missing.forEach((item, index) => {
+        item.numericId = first + index;
+      });
+    }
     next();
   } catch (err) {
     next(err);
   }
 });
+
+orderSchema.plugin(numericIdPlugin);
 
 export const Order = mongoose.model('Order', orderSchema);

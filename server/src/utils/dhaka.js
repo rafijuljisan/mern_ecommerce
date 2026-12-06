@@ -32,3 +32,36 @@ export function dhakaBounds(start, end) {
     to: e ? new Date(`${e}T23:59:59.999+06:00`) : null,
   };
 }
+
+const HAS_ZONE = /(Z|[+-]\d{2}:?\d{2})$/i;
+
+/**
+ * Parses what the mobile app sends. A string without a time zone ("2026-12-10 10:00") means
+ * Dhaka time, exactly like Carbon::parse() with the app's Asia/Dhaka time zone. Returns null if invalid.
+ */
+export function parseDhakaDate(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return null;
+
+  if (HAS_ZONE.test(text)) {
+    const date = new Date(text);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::(\d{2}))?)?$/.exec(text);
+  if (!match || !cleanDate(match[1])) return null;
+
+  const date = new Date(`${match[1]}T${match[2] ?? '00:00'}:${match[3] ?? '00'}+06:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "10 Dec 2026, 03:15 PM" in Dhaka time (Carbon format 'd M Y, h:i A'). */
+export function formatDhaka(date) {
+  const d = new Date(new Date(date).getTime() + 6 * 3600_000); // shift, then read as UTC
+  const pad = (n) => String(n).padStart(2, '0');
+  const hours = d.getUTCHours();
+  const h12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${pad(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(h12)}:${pad(d.getUTCMinutes())} ${hours < 12 ? 'AM' : 'PM'}`;
+}

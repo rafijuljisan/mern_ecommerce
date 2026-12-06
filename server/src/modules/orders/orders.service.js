@@ -6,11 +6,12 @@ import { User } from '../../models/User.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { dhakaBounds } from '../../utils/dhaka.js';
 import { buildMeta } from '../../utils/pagination.js';
-import { CONFIRMABLE_FROM, STATUS_FLOW, statusLabel } from '../../config/orderStatus.js';
+import { STATUS_FLOW, statusLabel } from '../../config/orderStatus.js';
+import { captureConfirmation, confirmationNoteBody } from './orders.confirm.js';
 import { buildOrderFilter, NEEDS_ATTENTION } from './orders.filters.js';
 import { presentNote, presentOrderDetail, presentOrderRow } from './orders.presenter.js';
 
-const HEAVY_FIELDS = '-fraudData -steadfastCheckData -lastTouch -userAgent';
+export const HEAVY_LIST_FIELDS = '-fraudData -steadfastCheckData -lastTouch -userAgent';
 
 export async function list(q) {
   const filter = buildOrderFilter(q);
@@ -20,7 +21,7 @@ export async function list(q) {
       .sort({ [q.sort]: q.order === 'asc' ? 1 : -1, _id: -1 })
       .skip((q.page - 1) * q.limit)
       .limit(q.limit)
-      .select(HEAVY_FIELDS)
+      .select(HEAVY_LIST_FIELDS)
       .populate('confirmedBy', 'name')
       .lean(),
     Order.countDocuments(filter),
@@ -95,12 +96,7 @@ export async function changeStatus(id, input, user) {
       if (to === 'scheduled') order.shipAfter = input.shipAfter;
       else if (from === 'scheduled') order.shipAfter = null;
 
-      const firstConfirmation = to === 'processing' && !order.confirmedAt && CONFIRMABLE_FROM.includes(from);
-      if (firstConfirmation) {
-        order.confirmedBy = user._id;
-        order.confirmedAt = new Date();
-        order.confirmedFrom = from;
-      }
+      const firstConfirmation = captureConfirmation(order, from, user);
 
       await order.save({ session });
 
@@ -114,7 +110,7 @@ export async function changeStatus(id, input, user) {
 
       if (firstConfirmation) {
         await OrderNote.create(
-          [{ order: order._id, user: user._id, body: `✅ Order confirmed by ${user.name} (${statusLabel(from)} → Processing)` }],
+          [{ order: order._id, user: user._id, body: confirmationNoteBody(user, from) }],
           { session }
         );
       }

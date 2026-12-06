@@ -1,0 +1,72 @@
+import { Router } from 'express';
+import { requireAdmin, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { googleLogin, login, loginLimiter, logout, me, v1Authenticate } from './auth.js';
+import { v1ErrorHandler, v1NotFound } from './errors.js';
+import * as leads from './leads.js';
+import * as orderForm from './orderForm.js';
+import * as orders from './orders.js';
+import * as s from './schemas.js';
+
+/**
+ * The existing Flutter admin app's API (Laravel contract): /api/v1/*
+ * Integer ids, snake_case JSON, Sanctum-style device tokens, Laravel-shaped errors.
+ */
+const v1 = Router();
+
+v1.post('/login', loginLimiter, validate(s.loginSchema), login);
+v1.post('/login/google', loginLimiter, validate(s.googleLoginSchema), googleLogin);
+
+const authed = Router();
+authed.use(v1Authenticate, requireAdmin);
+authed.post('/logout', logout);
+authed.get('/me', me);
+
+/* --------------------------------- order form helpers --------------------------------- */
+const form = Router();
+form.use(requirePermission('orders.edit'));
+form.get('/options', orderForm.options);
+form.get('/products', validate({ query: s.productSearchQuery }), orderForm.products);
+form.post('/shipping-quote', orderForm.shippingQuote);
+authed.use('/order-form', form);
+
+/* ------------------------------------- orders ------------------------------------- */
+const o = Router();
+o.param('order', orders.bindOrder);
+o.use(requirePermission('orders.view'));
+
+o.get('/', validate({ query: s.orderIndexQuery }), orders.index);
+o.post('/', requirePermission('orders.edit'), orderForm.store);
+o.get('/:order', orders.show);
+
+const edit = requirePermission('orders.edit');
+o.patch('/:order/status', edit, validate(s.updateStatusSchema), orders.updateStatus);
+o.patch('/:order/payment-status', edit, validate(s.paymentStatusSchema), orders.updatePaymentStatus);
+o.patch('/:order/tracking', edit, validate(s.trackingSchema), orders.updateTracking);
+o.patch('/:order/customer', edit, validate(s.customerSchema), orders.updateCustomer);
+o.patch('/:order/delivery-note', edit, validate(s.deliveryNoteSchema), orders.updateDeliveryNote);
+o.patch('/:order/traffic-source', edit, validate(s.trafficSourceSchema), orders.updateTrafficSource);
+o.post('/:order/notes', requirePermission('orders.notes'), validate(s.noteSchema), orders.addNote);
+o.post('/:order/schedule', edit, validate(s.scheduleSchema), orders.schedule);
+o.post('/:order/release-schedule', edit, orders.releaseSchedule);
+o.post('/:order/hold', edit, validate(s.holdSchema), orders.hold);
+o.post('/:order/release-hold', edit, orders.releaseHold);
+authed.use('/orders', o);
+
+/* ------------------------------- incomplete orders ------------------------------- */
+const l = Router();
+l.param('incompleteOrder', leads.bindLead);
+l.use(requirePermission('orders.view'));
+
+l.get('/', validate({ query: s.leadIndexQuery }), leads.index);
+l.patch('/:incompleteOrder/call-status', edit, validate(s.callStatusSchema), leads.updateCallStatus);
+l.post('/:incompleteOrder/abandon', edit, leads.markAbandoned);
+l.post('/:incompleteOrder/confirm', edit, orderForm.confirmIncomplete);
+l.delete('/:incompleteOrder', edit, leads.destroy);
+authed.use('/incomplete-orders', l);
+
+v1.use(authed);
+v1.use(v1NotFound);
+v1.use(v1ErrorHandler);
+
+export default v1;

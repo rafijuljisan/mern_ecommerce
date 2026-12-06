@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 import bcrypt from 'bcryptjs';
 import './Role.js'; // registers the Role model so populate('role') always works
 
@@ -6,7 +7,7 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 255 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    phone: { type: String, trim: true, maxlength: 20 },
+    phone: { type: String, trim: true, maxlength: 20, index: true },
     address: { type: String, trim: true },
     avatar: { type: String },
 
@@ -79,5 +80,7 @@ userSchema.methods.hasAdminAccess = function hasAdminAccess() {
 userSchema.methods.hasFinanceAccess = function hasFinanceAccess() {
   return this.isAdmin || this.getAllPermissions().some((p) => p.startsWith('finance_'));
 };
+
+userSchema.plugin(numericIdPlugin);
 
 export const User = mongoose.model('User', userSchema);

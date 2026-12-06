@@ -188,6 +188,7 @@ export async function createAdminOrder(data, incompleteId, admin) {
   if (!io) await markRecovered(order.customerPhone).catch(() => {});
 
   return {
+    orderId: order._id,
     order: await getDetail(order._id),
     message: io ? `Order #${order.orderNumber} created from incomplete order.` : `Order #${order.orderNumber} created manually.`,
     warnings,

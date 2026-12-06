@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { numericIdPlugin } from './plugins/numericId.js';
 
 // Internal staff notes on an order (not visible to the customer).
 const orderNoteSchema = new mongoose.Schema({
@@ -7,5 +8,7 @@ const orderNoteSchema = new mongoose.Schema({
   body: { type: String, required: true, trim: true },
   createdAt: { type: Date, default: Date.now },
 });
+
+orderNoteSchema.plugin(numericIdPlugin);
 
 export const OrderNote = mongoose.model('OrderNote', orderNoteSchema);
