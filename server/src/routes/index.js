@@ -15,6 +15,7 @@ import trackingRoutes from '../modules/tracking/tracking.routes.js';
 import accountRoutes from '../modules/account/account.routes.js';
 import { adminRoutes as incompleteAdmin, publicRoutes as leadsPublic } from '../modules/incomplete/incomplete.routes.js';
 import uploadRoutes from '../modules/uploads/uploads.routes.js';
+import { adminRoutes as dashboardAdmin } from '../modules/dashboard/dashboard.routes.js';
 
 const router = Router();
 
@@ -51,6 +52,7 @@ admin.use('/settings', settingsAdmin);
 admin.use('/orders', orderAdmin);
 admin.use('/incomplete-orders', incompleteAdmin);
 admin.use('/uploads', uploadRoutes);
+admin.use('/dashboard', dashboardAdmin);
 
 router.use('/admin', admin);
 

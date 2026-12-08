@@ -1,0 +1,55 @@
+import {
+  BarChart3,
+  Image,
+  KeyRound,
+  Plus,
+  ScrollText,
+  Settings,
+  ShieldAlert,
+  ShoppingBag,
+  Package,
+  Star,
+  Tag,
+  Ticket,
+  Truck,
+  UserCog,
+  Users,
+  Wallet,
+  Zap,
+} from 'lucide-react';
+
+/** Full class names so Tailwind always generates them. */
+export const TONES = {
+  primary: 'bg-primary-50 text-primary-600',
+  blue: 'bg-blue-50 text-blue-600',
+  emerald: 'bg-emerald-50 text-emerald-600',
+  amber: 'bg-amber-50 text-amber-600',
+  sky: 'bg-sky-50 text-sky-600',
+  pink: 'bg-pink-50 text-pink-600',
+  purple: 'bg-purple-50 text-purple-600',
+  teal: 'bg-teal-50 text-teal-600',
+  indigo: 'bg-indigo-50 text-indigo-600',
+  red: 'bg-red-50 text-red-600',
+  slate: 'bg-slate-100 text-slate-600',
+};
+
+/** Dashboard shortcut tiles (Quick Access), ported from the Laravel dashboard. */
+export const QUICK_ACCESS = [
+  { label: 'Orders', to: '/orders', can: 'orders.view', icon: ShoppingBag, tone: 'primary' },
+  { label: 'Products', to: '/products', can: 'products.view', icon: Package, tone: 'blue' },
+  { label: 'Add Product', to: '/products/new', can: 'products.create', icon: Plus, tone: 'emerald' },
+  { label: 'Categories', to: '/categories', can: 'categories.view', icon: Tag, tone: 'amber' },
+  { label: 'Customers', to: '/customers', can: 'customers.view', icon: Users, tone: 'sky' },
+  { label: 'Coupons', to: '/coupons', can: 'coupons.view', icon: Ticket, tone: 'pink' },
+  { label: 'Banners', to: '/banners', can: 'banners.view', icon: Image, tone: 'purple' },
+  { label: 'Shipping Zones', to: '/shipping-zones', can: 'shipping-zone.view', icon: Truck, tone: 'teal' },
+  { label: 'Reviews', to: '/reviews', can: 'product-reviews.view', icon: Star, tone: 'amber' },
+  { label: 'Analytics', to: '/analytics', can: 'dashboard.view', icon: BarChart3, tone: 'indigo' },
+  { label: 'Meta Events', to: '/facebook-events', can: 'dashboard.view', icon: Zap, tone: 'blue' },
+  { label: 'Fraud Lists', to: '/fraud-lists', can: 'settings.view', icon: ShieldAlert, tone: 'red' },
+  { label: 'Finance', to: '/finance', can: 'finance_dashboard.view', icon: Wallet, tone: 'emerald' },
+  { label: 'Staff', to: '/staff', can: 'settings.view', icon: UserCog, tone: 'slate' },
+  { label: 'Roles', to: '/roles', can: 'roles.view', icon: KeyRound, tone: 'slate' },
+  { label: 'Activity Log', to: '/activity-log', can: 'settings.view', icon: ScrollText, tone: 'slate' },
+  { label: 'Settings', to: '/settings', can: 'settings.view', icon: Settings, tone: 'slate' },
+];
