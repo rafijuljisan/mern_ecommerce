@@ -17,6 +17,8 @@ import { markRecovered, TRAFFIC_FIELDS } from '../../services/incompleteOrders.j
 import { forManual } from '../../services/trafficSource.js';
 import { effectivePrice } from '../products/pricing.js';
 import { calculateShippingCharge } from '../shipping/shipping.calc.js';
+import { trackPurchase } from '../../services/analytics.js';
+import { queueHistoryCheck } from '../../services/steadfast.js';
 import { getDetail } from './orders.service.js';
 
 export const PAYMENT_LABELS = { cod: 'Cash on Delivery', bkash: 'bKash', nagad: 'Nagad', card: 'Card' };
@@ -182,17 +184,39 @@ export async function createAdminOrder(data, incompleteId, admin) {
   if (guard.flagged) {
     await Order.updateOne({ _id: order._id }, { $set: { isFlagged: true, flagReasons: guard.reasons } });
   }
-  if (guard.blacklisted) warnings.push('This phone number is blacklisted, so the order was flagged for review.');
+  // Display-only Steadfast delivery history for the new order (fire-and-forget, never throws).
+  queueHistoryCheck(order._id);
 
   // A manual order clears any abandoned-checkout record for the same phone.
   if (!io) await markRecovered(order.customerPhone).catch(() => {});
 
+  let purchaseSent = false;
+  if (io) {
+    // Staff verified this order by phone, so the Purchase event is sent right away, except for
+    // blacklisted phones: they must not pollute ad optimisation.
+    if (guard.blacklisted) {
+      warnings.push('Purchase event NOT sent: this phone number is blacklisted. Review the order, then use "Confirm Purchase" if it is genuine.');
+    } else {
+      try {
+        await trackPurchase(await Order.findById(order._id), { force: false, confirmedBy: admin._id });
+        purchaseSent = true;
+      } catch (err) {
+        console.error('Purchase event failed (incomplete confirm):', err.message);
+        warnings.push('Order created, but the Purchase event failed to send. Check or resend it from the order.');
+      }
+    }
+  } else if (guard.blacklisted) {
+    warnings.push('This phone number is blacklisted, so the order was flagged for review.');
+  }
+
   return {
     orderId: order._id,
     order: await getDetail(order._id),
-    message: io ? `Order #${order.orderNumber} created from incomplete order.` : `Order #${order.orderNumber} created manually.`,
+    message: io
+      ? `Order #${order.orderNumber} created from incomplete order.${purchaseSent ? ' Purchase event sent to Meta.' : ''}`
+      : `Order #${order.orderNumber} created. To send the Purchase event to Meta, use "Confirm Purchase" on the order.`,
     warnings,
-    purchaseSent: false, // ad-platform Purchase events are connected in a later phase
+    purchaseSent,
   };
 }
 

@@ -78,13 +78,13 @@ export async function buildOrderResource(orderId, user) {
   });
 }
 
-const respond = async (res, order, user, status = 200) => res.status(status).json({ data: await buildOrderResource(order._id, user) });
+export const respond = async (res, order, user, status = 200) => res.status(status).json({ data: await buildOrderResource(order._id, user) });
 
-const log = (order, status, note, user) =>
+export const log = (order, status, note, user) =>
   OrderStatusHistory.create({ order: order._id, status, note: String(note).slice(0, 1000), user: user._id });
 
 /** Moves the order to a new status; records the first confirmation (Order model's updating event). */
-async function moveTo(order, status, user) {
+export async function moveTo(order, status, user) {
   const from = order.status;
   order.status = status;
   const confirmed = captureConfirmation(order, from, user);

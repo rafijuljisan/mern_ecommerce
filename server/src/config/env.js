@@ -19,6 +19,11 @@ const schema = z.object({
   SEED_ADMIN_NAME: z.string().default('Super Admin'),
   SEED_ADMIN_EMAIL: z.string().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
+  // Invoice + shipping-label PDFs (puppeteer-core drives this browser)
+  CHROMIUM_PATH: z.string().default('/usr/bin/chromium'),
+  // Carrybee merchant-dashboard login, used for customer delivery history (not the booking API keys)
+  CARRYBEE_PHONE: z.string().default(''),
+  CARRYBEE_PASSWORD: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

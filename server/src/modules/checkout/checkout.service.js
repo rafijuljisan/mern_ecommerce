@@ -10,6 +10,7 @@ import { evaluate as evaluateFraud, validateAddress, validateName } from '../../
 import { fromPayload } from '../../services/trafficSource.js';
 import { quoteCart } from '../cart/cart.service.js';
 import { statusLabel } from '../../config/orderStatus.js';
+import { queueHistoryCheck } from '../../services/steadfast.js';
 
 const text = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 
@@ -200,6 +201,9 @@ export async function placeOrder(input, ctx) {
   } catch (err) {
     console.warn('Order fraud guard skipped:', err.message);
   }
+
+  // Display-only Steadfast delivery history (fire-and-forget, never throws).
+  queueHistoryCheck(order._id);
 
   return {
     order: {

@@ -110,3 +110,101 @@ export const leadIndexQuery = z
 export const callStatusSchema = { body: z.object({ status: oneOf('status', CALL_STATUS_KEYS) }) };
 
 export const productSearchQuery = z.object({ q: optional(str('q', 100)) }).passthrough();
+
+/* ---------------------------- dashboard, bulk, items, fraud ---------------------------- */
+
+const isBlank = (v) => v === undefined || v === null || v === '';
+const intLike = (v) => (typeof v === 'number' ? Number.isInteger(v) : typeof v === 'string' && /^[+-]?\d+$/.test(v.trim()));
+const numLike = (v) => (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)));
+
+/** Laravel's `ids: required|array|min:1|max:N` + `ids.*: required|integer|distinct`. */
+const idList = (field, max) =>
+  z
+    .array(z.any(), {
+      required_error: `The ${field} field is required.`,
+      invalid_type_error: `The ${field} field must be an array.`,
+    })
+    .min(1, `The ${field} field must have at least 1 items.`)
+    .max(max, `The ${field} field must not have more than ${max} items.`)
+    .superRefine((rows, ctx) => {
+      const seen = new Set();
+      rows.forEach((v, i) => {
+        const add = (message) => ctx.addIssue({ code: 'custom', path: [i], message });
+        if (isBlank(v)) return add(`The ${field}.${i} field is required.`);
+        if (!intLike(v)) return add(`The ${field}.${i} field must be an integer.`);
+        if (seen.has(Number(v))) add(`The ${field}.${i} field has a duplicate value.`);
+        seen.add(Number(v));
+        return undefined;
+      });
+    })
+    .transform((rows) => rows.map(Number));
+
+const ymd = (field) =>
+  z.string().refine((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && cleanDate(v) !== null, `The ${label(field)} field must match the format Y-m-d.`);
+
+export const dashboardQuery = z
+  .object({ date_start: optional(ymd('date_start')), date_end: optional(ymd('date_end')) })
+  .passthrough()
+  .superRefine((v, ctx) => {
+    if (v.date_start && v.date_end && v.date_end < v.date_start) {
+      ctx.addIssue({ code: 'custom', path: ['date_end'], message: 'The date end field must be a date after or equal to date start.' });
+    }
+  });
+
+/** items.*.id|quantity|unit_price with Laravel's rules and messages. */
+const itemEdits = z
+  .array(z.any(), { required_error: 'The items field is required.', invalid_type_error: 'The items field must be an array.' })
+  .min(1, 'The items field must have at least 1 items.')
+  .superRefine((rows, ctx) => {
+    rows.forEach((row, i) => {
+      const r = row && typeof row === 'object' ? row : {};
+      const check = (field, validate) => {
+        const name = `items.${i}.${field}`;
+        const problem = isBlank(r[field]) ? `The ${name} field is required.` : validate(r[field], name);
+        if (problem) ctx.addIssue({ code: 'custom', path: [i, field], message: problem });
+      };
+
+      check('id', (v, name) => (intLike(v) ? null : `The ${name} field must be an integer.`));
+      check('quantity', (v, name) => {
+        if (!intLike(v)) return `The ${name} field must be an integer.`;
+        if (Number(v) < 1) return `The ${name} field must be at least 1.`;
+        return Number(v) > 9999 ? `The ${name} field must not be greater than 9999.` : null;
+      });
+      check('unit_price', (v, name) => {
+        if (!numLike(v)) return `The ${name} field must be a number.`;
+        if (Number(v) < 0) return `The ${name} field must be at least 0.`;
+        return Number(v) > 9999999 ? `The ${name} field must not be greater than 9999999.` : null;
+      });
+    });
+  })
+  .transform((rows) => rows.map((r) => ({ id: Number(r.id), quantity: Number(r.quantity), unit_price: Number(r.unit_price) })));
+
+export const updateItemsSchema = { body: z.object({ items: itemEdits }) };
+
+export const bulkIdsSchema = { body: z.object({ ids: idList('ids', 100) }) };
+
+export const bulkStatusSchema = {
+  body: z
+    .object({
+      ids: idList('ids', 100),
+      status: oneOf('status', STATUS_FLOW),
+      cancel_reason: optional(
+        z.string().min(3, 'The cancel reason field must be at least 3 characters.').max(255, 'The cancel reason field must not be greater than 255 characters.')
+      ),
+    })
+    .superRefine((v, ctx) => {
+      if (v.status === 'cancelled' && !v.cancel_reason) {
+        ctx.addIssue({ code: 'custom', path: ['cancel_reason'], message: 'The cancel reason field is required.' });
+      }
+    }),
+};
+
+export const labelsSchema = {
+  body: z.object({ ids: idList('ids', 50), size: optional(oneOf('size', ['2x3', '3x3'])) }),
+};
+
+export const cancelAndFlagSchema = {
+  body: z.object({ cancel_reason: str('cancel_reason', 255).trim().min(3, 'The cancel reason field must be at least 3 characters.') }),
+};
+
+export const directDeliverySchema = { body: z.object({ note: optional(str('note', 200)) }) };

@@ -3,8 +3,12 @@ import { requireAdmin, requirePermission } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { googleLogin, login, loginLimiter, logout, me, v1Authenticate } from './auth.js';
 import { v1ErrorHandler, v1NotFound } from './errors.js';
+import * as bulk from './bulk.js';
+import * as dashboard from './dashboard.js';
+import * as documents from './documents.js';
 import * as leads from './leads.js';
 import * as orderForm from './orderForm.js';
+import * as extras from './orderExtras.js';
 import * as orders from './orders.js';
 import * as s from './schemas.js';
 
@@ -21,6 +25,7 @@ const authed = Router();
 authed.use(v1Authenticate, requireAdmin);
 authed.post('/logout', logout);
 authed.get('/me', me);
+authed.get('/dashboard', requirePermission('dashboard.view'), validate({ query: s.dashboardQuery }), dashboard.index);
 
 /* --------------------------------- order form helpers --------------------------------- */
 const form = Router();
@@ -51,6 +56,28 @@ o.post('/:order/schedule', edit, validate(s.scheduleSchema), orders.schedule);
 o.post('/:order/release-schedule', edit, orders.releaseSchedule);
 o.post('/:order/hold', edit, validate(s.holdSchema), orders.hold);
 o.post('/:order/release-hold', edit, orders.releaseHold);
+
+// Bulk actions + labels (static paths, so they never clash with /:order).
+o.post('/labels', validate(s.labelsSchema), documents.labels);
+o.post('/bulk/status', edit, validate(s.bulkStatusSchema), bulk.updateStatus);
+o.post('/bulk/mark-paid', edit, validate(s.bulkIdsSchema), bulk.markPaid);
+
+// Read-only extras (orders.view, like Laravel's group gate).
+o.get('/:order/ip-location', extras.ipLocation);
+o.get('/:order/invoice', documents.invoice);
+
+// Items, Meta/TikTok purchase, direct delivery, fraud and Steadfast history.
+o.patch('/:order/items', edit, validate(s.updateItemsSchema), extras.updateItems);
+o.post('/:order/confirm-purchase', edit, extras.confirmPurchase);
+o.post('/:order/resend-purchase', edit, extras.resendPurchase);
+o.post('/:order/cancel-and-flag-fraud', edit, validate(s.cancelAndFlagSchema), extras.cancelAndFlagFraud);
+o.post('/:order/steadfast-check', edit, extras.recheckSteadfastHistory);
+o.post('/:order/fraud/check', edit, extras.runFraudCheck);
+o.post('/:order/fraud/mark-fraud', edit, extras.markAsFraud);
+o.post('/:order/fraud/mark-safe', edit, extras.markAsSafe);
+o.post('/:order/fraud/clear-flag', edit, extras.unflagOrder);
+o.post('/:order/direct-delivery', edit, validate(s.directDeliverySchema), extras.markDirectDelivery);
+o.post('/:order/direct-delivery/undo', edit, extras.revertDirectDelivery);
 authed.use('/orders', o);
 
 /* ------------------------------- incomplete orders ------------------------------- */
