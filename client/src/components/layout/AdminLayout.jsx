@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
+import ThemeSync from '@/components/layout/ThemeSync';
 import { cn } from '@/lib/utils';
 
 export default function AdminLayout() {
@@ -28,6 +29,7 @@ export default function AdminLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50">
+      <ThemeSync />
       {drawerOpen && (
         <div
           className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"

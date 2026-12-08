@@ -9,10 +9,12 @@ import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ComingSoonPage from '@/pages/ComingSoonPage';
 import DashboardPage from '@/pages/DashboardPage';
+import SettingsPage from '@/pages/SettingsPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
-const placeholders = ALL_ROUTES.filter((route) => route.to !== '/dashboard');
+const MIGRATED = new Set(['/dashboard', '/settings']);
+const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
 
 export default function App() {
   return (
@@ -31,6 +33,15 @@ export default function App() {
             element={
               <RequirePermission permission="dashboard.view">
                 <DashboardPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="settings"
+            element={
+              <RequirePermission permission="settings.view">
+                <SettingsPage />
               </RequirePermission>
             }
           />
