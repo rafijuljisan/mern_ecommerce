@@ -3,6 +3,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { RefreshCw, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { ORDER_LIST_KEY, ORDER_STATS_KEY, fetchOrderStats, fetchOrders } from '@/api/orders';
 import OrderStatusTabs from '@/components/orders/OrderStatusTabs';
+import BulkActionBar from '@/components/orders/BulkActionBar';
+import ExportButton from '@/components/orders/ExportButton';
 import PickupButton from '@/components/orders/PickupButton';
 import OrdersFilters, { FilterChips } from '@/components/orders/OrdersFilters';
 import OrdersTable from '@/components/orders/OrdersTable';
@@ -65,6 +67,11 @@ export default function OrdersPage() {
   const { filters, page, limit, sortKey, order, patch, clear, apiParams } = useOrderFilters();
   const panelCount = PANEL_KEYS.filter((key) => filters[key]).length;
   const [panelOpen, setPanelOpen] = useState(() => panelCount > 0);
+  const [selected, setSelected] = useState(() => new Set());
+
+  useEffect(() => {
+    setSelected(new Set());
+  }, [apiParams]);
 
   const listQuery = useQuery({
     queryKey: [...ORDER_LIST_KEY, apiParams],
@@ -83,6 +90,16 @@ export default function OrdersPage() {
   const activeTab = filters.flagged ? 'flagged' : filters.status || 'all';
   const hasFilters = Object.keys(filters).some((key) => key !== 'status' && key !== 'flagged') || Boolean(filters.status) || Boolean(filters.flagged);
   const refreshing = listQuery.isFetching || statsQuery.isFetching;
+
+  const toggleOne = (id) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = () => setSelected((current) => (current.size === items.length ? new Set() : new Set(items.map((order) => order.id))));
+  const clearSelection = () => setSelected(new Set());
 
   const selectTab = (key) => patch({ status: key === 'all' || key === 'flagged' ? '' : key, flagged: key === 'flagged' });
 
@@ -108,6 +125,7 @@ export default function OrdersPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <PickupButton />
+          <ExportButton params={apiParams} />
           <Button variant="secondary" size="sm" onClick={refresh} disabled={refreshing} aria-label="Refresh orders">
             <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} aria-hidden="true" />
             Refresh
@@ -143,6 +161,8 @@ export default function OrdersPage() {
 
       <FilterChips filters={filters} onChange={patch} onClear={clear} />
 
+      <BulkActionBar ids={[...selected]} onClear={clearSelection} />
+
       {listQuery.isError && !listQuery.data ? (
         <Alert variant="error">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -169,7 +189,14 @@ export default function OrdersPage() {
             </div>
           ) : (
             <>
-              <OrdersTable orders={items} loading={listQuery.isPending} dimmed={listQuery.isPlaceholderData} />
+              <OrdersTable
+                orders={items}
+                loading={listQuery.isPending}
+                dimmed={listQuery.isPlaceholderData}
+                selected={selected}
+                onToggle={toggleOne}
+                onToggleAll={toggleAll}
+              />
               {meta && (
                 <Pagination
                   page={meta.page}

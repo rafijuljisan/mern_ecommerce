@@ -14,6 +14,11 @@ import {
   SourceCard,
 } from '@/components/orders/OrderDetailCards';
 import CourierActions from '@/components/orders/CourierActions';
+import DocumentButtons from '@/components/orders/DocumentButtons';
+import FraudActions from '@/components/orders/FraudActions';
+import IpLocationCard from '@/components/orders/IpLocationCard';
+import TrackingTimeline from '@/components/orders/TrackingTimeline';
+import OrderActions from '@/components/orders/OrderActions';
 import OrderNotes from '@/components/orders/OrderNotes';
 import OrderTimeline from '@/components/orders/OrderTimeline';
 import StatusChangeDialog from '@/components/orders/StatusChangeDialog';
@@ -123,6 +128,8 @@ export default function OrderDetailPage() {
             <RefreshCw className={cn('size-4', query.isFetching && 'animate-spin')} aria-hidden="true" />
           </Button>
 
+          <DocumentButtons order={order} />
+
           {can('orders.edit') && (
             <Button onClick={() => setStatusOpen(true)}>
               <Repeat2 className="size-4" aria-hidden="true" />
@@ -135,17 +142,21 @@ export default function OrderDetailPage() {
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <ItemsCard order={order} />
+          <TrackingTimeline order={order} />
           <OrderTimeline history={order.history} />
           <OrderNotes order={order} />
         </div>
 
         <div className="space-y-5">
+          <OrderActions order={order} />
           <CustomerCard order={order} />
           <PaymentCard order={order} />
           <DeliveryCard order={order} />
           <CourierActions order={order} />
           <ConfirmationCard order={order} />
           <FraudCard order={order} />
+          <FraudActions order={order} />
+          <IpLocationCard order={order} />
           <SourceCard order={order} />
         </div>
       </div>

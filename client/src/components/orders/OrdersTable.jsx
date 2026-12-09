@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { CourierCell, FlagBadge, PaymentBadge } from '@/components/orders/OrderBadges';
 import StatusPill from '@/components/ui/StatusPill';
+import { Checkbox } from '@/components/ui/fields';
 import { methodName } from '@/config/orders';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -26,9 +27,10 @@ function ItemsSummary({ items, count }) {
   );
 }
 
-function SkeletonRows() {
+function SkeletonRows({ selectable }) {
   return Array.from({ length: 8 }, (_, row) => (
     <tr key={row}>
+      {selectable && <td className="w-10 px-4 py-4" />}
       {HEADERS.map((header) => (
         <td key={header} className="px-4 py-4">
           <div className="h-4 w-full max-w-[8rem] animate-pulse rounded bg-slate-200/70" />
@@ -38,14 +40,30 @@ function SkeletonRows() {
   ));
 }
 
-export default function OrdersTable({ orders, loading, dimmed }) {
+/**
+ * `selected` (a Set of order ids) turns on the checkbox column together with onToggle(id) and onToggleAll().
+ */
+export default function OrdersTable({ orders, loading, dimmed, selected = null, onToggle, onToggleAll }) {
   const navigate = useNavigate();
+  const selectable = Boolean(selected);
+  const allSelected = selectable && orders.length > 0 && selected.size === orders.length;
 
   return (
     <div className="overflow-x-auto">
       <table className={cn('min-w-full text-left transition-opacity', dimmed && 'opacity-60')}>
         <thead className="border-b border-slate-100 bg-slate-50/70">
           <tr>
+            {selectable && (
+              <th scope="col" className="w-10 px-4 py-3">
+                <Checkbox
+                  aria-label="Select all orders on this page"
+                  checked={allSelected}
+                  indeterminate={selected.size > 0 && !allSelected}
+                  disabled={loading || orders.length === 0}
+                  onChange={onToggleAll}
+                />
+              </th>
+            )}
             {HEADERS.map((header) => (
               <th key={header} scope="col" className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 {header}
@@ -56,14 +74,24 @@ export default function OrdersTable({ orders, loading, dimmed }) {
 
         <tbody className="divide-y divide-slate-100">
           {loading ? (
-            <SkeletonRows />
+            <SkeletonRows selectable={selectable} />
           ) : (
             orders.map((order) => (
               <tr
                 key={order.id}
                 onClick={() => navigate(`/orders/${order.id}`)}
-                className="cursor-pointer transition-colors hover:bg-slate-50/80"
+                className={cn('cursor-pointer transition-colors hover:bg-slate-50/80', selectable && selected.has(order.id) && 'bg-primary-50/50')}
               >
+                {selectable && (
+                  <td className="w-10 px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
+                    <Checkbox
+                      aria-label={`Select order ${order.orderNumber}`}
+                      checked={selected.has(order.id)}
+                      onChange={() => onToggle(order.id)}
+                    />
+                  </td>
+                )}
+
                 <td
                   className={cn(
                     'whitespace-nowrap border-l-[3px] px-4 py-3.5',

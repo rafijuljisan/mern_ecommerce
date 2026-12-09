@@ -14,6 +14,26 @@ import {
   pickupRequestSchema,
   returnRequestSchema,
 } from './orders.courier.schema.js';
+import * as actionsController from './orders.actions.controller.js';
+import {
+  cancelCarrybeeSchema,
+  customerSchema,
+  directDeliverySchema,
+  paymentStatusSchema,
+  trackingSchema,
+  trafficSourceSchema,
+  updateItemsSchema,
+} from './orders.actions.schema.js';
+import * as bulkController from './orders.bulk.controller.js';
+import {
+  bulkDispatchSchema,
+  bulkIdsSchema,
+  bulkStatusSchema,
+  bulkSyncSchema,
+  labelsSchema,
+} from './orders.bulk.schema.js';
+import * as fraudController from './orders.fraud.controller.js';
+import { cancelAndFlagSchema, markFraudSchema } from './orders.fraud.schema.js';
 
 export const adminRoutes = Router();
 
@@ -87,6 +107,103 @@ adminRoutes.post(
   validate({ params: idParams }),
   courierController.syncReturn
 );
+
+// Order page actions (fixed path first)
+adminRoutes.get('/traffic-sources', requirePermission('orders.edit'), actionsController.trafficSources);
+
+adminRoutes.post(
+  '/:id/release-hold',
+  requirePermission('orders.edit'),
+  validate({ params: idParams }),
+  actionsController.releaseHold
+);
+adminRoutes.post(
+  '/:id/release-schedule',
+  requirePermission('orders.edit'),
+  validate({ params: idParams }),
+  actionsController.releaseSchedule
+);
+adminRoutes.patch(
+  '/:id/payment-status',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...paymentStatusSchema }),
+  actionsController.updatePaymentStatus
+);
+adminRoutes.patch(
+  '/:id/customer',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...customerSchema }),
+  actionsController.updateCustomer
+);
+adminRoutes.patch(
+  '/:id/tracking',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...trackingSchema }),
+  actionsController.updateTracking
+);
+adminRoutes.patch(
+  '/:id/traffic-source',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...trafficSourceSchema }),
+  actionsController.updateTrafficSource
+);
+adminRoutes.post(
+  '/:id/direct-delivery',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...directDeliverySchema }),
+  actionsController.markDirectDelivery
+);
+adminRoutes.post(
+  '/:id/direct-delivery/undo',
+  requirePermission('orders.edit'),
+  validate({ params: idParams }),
+  actionsController.revertDirectDelivery
+);
+adminRoutes.put(
+  '/:id/items',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...updateItemsSchema }),
+  actionsController.updateItems
+);
+adminRoutes.post(
+  '/:id/courier/cancel',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...cancelCarrybeeSchema }),
+  actionsController.cancelCarrybeeParcel
+);
+
+// Export, labels and bulk actions (fixed paths, so they never clash with /:id)
+adminRoutes.get('/export', requirePermission('orders.view'), validate({ query: adminOrderQuery }), bulkController.exportCsv);
+adminRoutes.post('/labels', requirePermission('orders.view'), validate(labelsSchema), bulkController.labels);
+adminRoutes.get('/steadfast/locations', requirePermission('orders.edit'), bulkController.steadfastLocations);
+adminRoutes.post('/bulk/status', requirePermission('orders.edit'), validate(bulkStatusSchema), bulkController.bulkStatus);
+adminRoutes.post('/bulk/mark-paid', requirePermission('orders.edit'), validate(bulkIdsSchema), bulkController.bulkMarkPaid);
+adminRoutes.post('/bulk/sync-courier', requirePermission('orders.edit'), validate(bulkSyncSchema), bulkController.bulkSyncCourier);
+adminRoutes.post('/bulk/dispatch', requirePermission('orders.edit'), validate(bulkDispatchSchema), bulkController.bulkDispatch);
+
+adminRoutes.get('/:id/invoice', requirePermission('orders.view'), validate({ params: idParams }), bulkController.invoice);
+
+// Fraud tools, IP location and the Meta / TikTok purchase event
+adminRoutes.post('/bulk/confirm-purchase', requirePermission('orders.edit'), validate(bulkIdsSchema), fraudController.bulkConfirmPurchase);
+adminRoutes.get('/:id/ip-location', requirePermission('orders.view'), validate({ params: idParams }), fraudController.ipLocation);
+adminRoutes.post('/:id/fraud/check', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.runFraudCheck);
+adminRoutes.post('/:id/steadfast-check', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.recheckSteadfast);
+adminRoutes.post(
+  '/:id/fraud/mark-fraud',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...markFraudSchema }),
+  fraudController.markAsFraud
+);
+adminRoutes.post('/:id/fraud/mark-safe', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.markAsSafe);
+adminRoutes.post('/:id/fraud/clear-flag', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.clearFlag);
+adminRoutes.post(
+  '/:id/fraud/cancel-and-flag',
+  requirePermission('orders.edit'),
+  validate({ params: idParams, ...cancelAndFlagSchema }),
+  fraudController.cancelAndFlag
+);
+adminRoutes.post('/:id/purchase/confirm', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.confirmPurchase);
+adminRoutes.post('/:id/purchase/resend', requirePermission('orders.edit'), validate({ params: idParams }), fraudController.resendPurchase);
 
 adminRoutes.get('/:id', requirePermission('orders.view'), validate({ params: idParams }), controller.get);
 adminRoutes.get('/:id/reorder-draft', requirePermission('orders.edit'), validate({ params: idParams }), createController.reorderDraft);

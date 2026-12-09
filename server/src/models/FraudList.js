@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { activityLogPlugin } from './plugins/activityLog.js';
 
 // Phone / address black- and whitelist used by the order fraud guard.
 const fraudListSchema = new mongoose.Schema(
@@ -14,5 +15,11 @@ const fraudListSchema = new mongoose.Schema(
 );
 
 fraudListSchema.index({ type: 1, value: 1 }, { unique: true });
+
+fraudListSchema.plugin(activityLogPlugin, {
+  logName: 'fraud_list',
+  logOnly: ['type', 'value', 'listType', 'reason'],
+  labelKeys: ['value'],
+});
 
 export const FraudList = mongoose.model('FraudList', fraudListSchema);

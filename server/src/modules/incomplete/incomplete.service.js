@@ -45,7 +45,8 @@ export function presentIncomplete(io) {
 
 function buildFilter({ search, callStatus } = {}) {
   const filter = { status: { $ne: 'recovered' } };
-  if (callStatus) filter.callStatus = callStatus;
+  // Leads migrated from Laravel may have no callStatus at all: they count as "not contacted".
+  if (callStatus) filter.callStatus = callStatus === 'not_called' ? { $in: ['not_called', null] } : callStatus;
   if (search) {
     const rx = new RegExp(escapeRegex(search), 'i');
     filter.$or = [{ name: rx }, { phone: rx }];

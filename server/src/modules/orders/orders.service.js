@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Order } from '../../models/Order.js';
 import { OrderNote } from '../../models/OrderNote.js';
+import { CourierTrackingEvent } from '../../models/CourierTrackingEvent.js';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory.js';
 import { User } from '../../models/User.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -50,15 +51,17 @@ export async function getDetail(id) {
   const order = await Order.findById(id)
     .populate('confirmedBy', 'name')
     .populate('shippingZone', 'name')
+    .populate('purchaseConfirmedBy', 'name')
     .lean();
   if (!order) throw ApiError.notFound('Order not found');
 
-  const [notes, history] = await Promise.all([
+  const [notes, history, trackingEvents] = await Promise.all([
     OrderNote.find({ order: id }).sort({ createdAt: -1, _id: -1 }).populate('user', 'name').lean(),
     OrderStatusHistory.find({ order: id }).sort({ createdAt: 1, _id: 1 }).populate('user', 'name').lean(),
+    CourierTrackingEvent.find({ order: id }).sort({ eventAt: -1, _id: -1 }).lean(),
   ]);
 
-  return presentOrderDetail(order, { notes, history });
+  return presentOrderDetail(order, { notes, history, trackingEvents });
 }
 
 /**

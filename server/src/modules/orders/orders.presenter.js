@@ -68,7 +68,7 @@ export const presentHistory = (h) => ({
 });
 
 /** Full order for the admin order page. */
-export function presentOrderDetail(o, { notes = [], history = [] } = {}) {
+export function presentOrderDetail(o, { notes = [], history = [], trackingEvents = [] } = {}) {
   return {
     ...presentOrderRow(o),
     userId: idOf(o.user),
@@ -136,6 +136,15 @@ export function presentOrderDetail(o, { notes = [], history = [] } = {}) {
     ipAddress: o.ipAddress ?? null,
     notes: notes.map(presentNote),
     history: history.map(presentHistory),
+    trackingEvents: trackingEvents.map((e) => ({
+      id: String(e._id),
+      message: e.message,
+      status: e.derivedStatus ?? null,
+      statusLabel: e.derivedStatus ? statusLabel(e.derivedStatus) : null,
+      isRiderNote: /^rider note/i.test(String(e.message ?? '')),
+      eventAt: e.eventAt ?? null,
+    })),
+    metaPurchase: { sentAt: o.fbPurchaseSentAt ?? null, confirmedBy: person(o.purchaseConfirmedBy) },
     updatedAt: o.updatedAt,
   };
 }

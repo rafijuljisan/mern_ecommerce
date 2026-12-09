@@ -19,6 +19,7 @@ import webhookRoutes from '../modules/webhooks/webhooks.routes.js';
 import { adminRoutes as dashboardAdmin } from '../modules/dashboard/dashboard.routes.js';
 import { adminRoutes as activityAdmin } from '../modules/activity/activity.routes.js';
 import { activityContext } from '../middleware/activityContext.js';
+import { adminRoutes as fraudAdmin } from '../modules/fraud/fraud.routes.js';
 
 const router = Router();
 
@@ -58,6 +59,7 @@ admin.use('/incomplete-orders', incompleteAdmin);
 admin.use('/uploads', uploadRoutes);
 admin.use('/dashboard', dashboardAdmin);
 admin.use('/activity-logs', activityAdmin);
+admin.use('/fraud-lists', fraudAdmin);
 
 router.use('/admin', admin);
 

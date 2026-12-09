@@ -64,6 +64,25 @@ export const SORT_OPTIONS = [
 
 export const PAGE_SIZES = [20, 50, 100];
 
+/** Items can only be edited in these statuses, and only while no courier is booked. */
+export const EDITABLE_ITEM_STATUSES = ['pending', 'scheduled', 'on_hold', 'processing'];
+
+/** A booked Carrybee parcel may be cancelled while the order is in one of these statuses... */
+export const CARRYBEE_CANCELLABLE_STATUSES = ['processing', 'shipped', 'assigned_for_delivery'];
+
+/** ...and the courier status (lowercase, hyphenated) is not a final one. */
+export const CARRYBEE_FINAL_COURIER_STATUSES = [
+  'delivered',
+  'partial-delivery',
+  'returned',
+  'returned-at-sorting',
+  'returned-in-transit',
+  'returned-to-merchant',
+  'paid-return',
+  'exchange',
+  'paid',
+];
+
 const labelOf = (options, value) => options.find((option) => option.value === value)?.label ?? value;
 
 export const methodName = (value) => (value ? labelOf(METHOD_OPTIONS, value) : '—');
