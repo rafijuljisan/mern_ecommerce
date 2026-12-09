@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin, requirePermission } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
+import { activityContext } from '../../middleware/activityContext.js';
 import { googleLogin, login, loginLimiter, logout, me, v1Authenticate } from './auth.js';
 import { v1ErrorHandler, v1NotFound } from './errors.js';
 import * as bulk from './bulk.js';
@@ -26,7 +27,7 @@ v1.post('/login', loginLimiter, validate(s.loginSchema), login);
 v1.post('/login/google', loginLimiter, validate(s.googleLoginSchema), googleLogin);
 
 const authed = Router();
-authed.use(v1Authenticate, requireAdmin);
+authed.use(v1Authenticate, requireAdmin, activityContext);
 authed.post('/logout', logout);
 authed.get('/me', me);
 authed.get('/dashboard', requirePermission('dashboard.view'), validate({ query: s.dashboardQuery }), dashboard.index);

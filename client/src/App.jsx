@@ -15,10 +15,19 @@ import OrderDetailPage from '@/pages/orders/OrderDetailPage';
 import ConfirmationsPage from '@/pages/orders/ConfirmationsPage';
 import ProductsPage from '@/pages/products/ProductsPage';
 import ProductFormPage from '@/pages/products/ProductFormPage';
+import ActivityLogPage from '@/pages/ActivityLogPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
-const MIGRATED = new Set(['/dashboard', '/settings', '/orders', '/order-confirmations', '/products', '/products/new']);
+const MIGRATED = new Set([
+  '/dashboard',
+  '/settings',
+  '/orders',
+  '/order-confirmations',
+  '/products',
+  '/products/new',
+  '/activity-log',
+]);
 const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
 
 export default function App() {
@@ -96,6 +105,15 @@ export default function App() {
             element={
               <RequirePermission permission="orders.confirmations">
                 <ConfirmationsPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="activity-log"
+            element={
+              <RequirePermission permission="settings.view">
+                <ActivityLogPage />
               </RequirePermission>
             }
           />

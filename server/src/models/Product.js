@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { numericIdPlugin } from './plugins/numericId.js';
 import { moneySetter } from '../utils/money.js';
+import { activityLogPlugin } from './plugins/activityLog.js';
 
 const { Schema } = mongoose;
 
@@ -111,6 +112,11 @@ productSchema.pre('save', function deriveStock(next) {
     );
   }
   next();
+});
+
+productSchema.plugin(activityLogPlugin, {
+  logName: 'product',
+  logOnly: ['name', 'basePrice', 'discountPrice', 'stockQuantity', 'status', 'category', 'isActive', 'isFeatured'],
 });
 
 productSchema.plugin(numericIdPlugin);

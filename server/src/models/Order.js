@@ -4,6 +4,7 @@ import { moneySetter } from '../utils/money.js';
 import { STATUS_FLOW } from '../config/orderStatus.js';
 import { generateOrderNumber } from '../services/orderNumber.js';
 import { nextIds } from '../utils/sequence.js';
+import { activityLogPlugin } from './plugins/activityLog.js';
 
 const { Schema } = mongoose;
 const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model, default: null });
@@ -159,6 +160,29 @@ orderSchema.post('save', (doc) => {
   import('../services/orderLifecycle.js')
     .then(({ onOrderStatusChanged }) => onOrderStatusChanged(doc._id, doc.status))
     .catch((err) => console.warn('Order lifecycle hook skipped:', err.message));
+});
+
+orderSchema.plugin(activityLogPlugin, {
+  logName: 'order',
+  logOnly: [
+    'orderNumber',
+    'customerName',
+    'customerPhone',
+    'status',
+    'paymentStatus',
+    'paymentMethod',
+    'total',
+    'trackingNumber',
+    'courier',
+    'courierStatus',
+    'consignmentId',
+    'fraudStatus',
+    'isFlagged',
+    'holdReason',
+    'deliveryMethod',
+    'cancelReason',
+    'trafficSource',
+  ],
 });
 
 orderSchema.plugin(numericIdPlugin);

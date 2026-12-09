@@ -17,6 +17,8 @@ import { adminRoutes as incompleteAdmin, publicRoutes as leadsPublic } from '../
 import uploadRoutes from '../modules/uploads/uploads.routes.js';
 import webhookRoutes from '../modules/webhooks/webhooks.routes.js';
 import { adminRoutes as dashboardAdmin } from '../modules/dashboard/dashboard.routes.js';
+import { adminRoutes as activityAdmin } from '../modules/activity/activity.routes.js';
+import { activityContext } from '../middleware/activityContext.js';
 
 const router = Router();
 
@@ -44,7 +46,7 @@ router.use('/webhooks', webhookRoutes);
 
 /* ------------------------------ admin (staff only) ------------------------------ */
 const admin = Router();
-admin.use(authenticate, requireAdmin);
+admin.use(authenticate, requireAdmin, activityContext);
 admin.use('/categories', categoryAdmin);
 admin.use('/products', productAdmin);
 admin.use('/banners', bannerAdmin);
@@ -55,6 +57,7 @@ admin.use('/orders', orderAdmin);
 admin.use('/incomplete-orders', incompleteAdmin);
 admin.use('/uploads', uploadRoutes);
 admin.use('/dashboard', dashboardAdmin);
+admin.use('/activity-logs', activityAdmin);
 
 router.use('/admin', admin);
 
