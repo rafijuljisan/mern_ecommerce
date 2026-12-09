@@ -131,6 +131,16 @@ export const deviceTokenRemoveSchema = {
   body: z.object({ token: z.string(required('token')).min(1, 'The token field is required.') }),
 };
 
+/* ------------------------------------ team chat ------------------------------------ */
+
+// `mentions` is checked in the controller (it may be a JSON string or an array), so it is only let through here.
+const chatBody = optional(
+  z.string(required('body')).refine((v) => Array.from(v).length <= 4000, 'The body field must not be greater than 4000 characters.')
+);
+
+export const sendChatMessageSchema = { body: z.object({ body: chatBody, mentions: z.any().optional() }) };
+export const editChatMessageSchema = { body: z.object({ body: chatBody, mentions: z.any().optional() }) };
+
 /* ---------------------------- dashboard, bulk, items, fraud ---------------------------- */
 
 const isBlank = (v) => v === undefined || v === null || v === '';

@@ -2,6 +2,7 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { verifyAccessToken } from '../utils/tokens.js';
+import { ALL_PERMISSIONS } from '../config/permissions.js';
 
 function extractBearer(req) {
   const header = req.headers.authorization || '';
@@ -56,10 +57,21 @@ export const requireFinanceAccess = (req, _res, next) => {
 };
 
 /** Equivalent of Laravel's `can:xxx` middleware. Passes if the user has ANY of the permissions. */
-export const requirePermission =
-  (...permissions) =>
-  (req, _res, next) => {
+const KNOWN_PERMISSIONS = new Set(ALL_PERMISSIONS);
+
+export const requirePermission = (...permissions) => {
+  // A typo here would silently lock everyone but super admins out of the route.
+  const unknown = permissions.filter((p) => !KNOWN_PERMISSIONS.has(p));
+  if (unknown.length) console.warn(`requirePermission: unknown permission key(s): ${unknown.join(', ')}`);
+
+  const guard = (req, _res, next) => {
     if (!req.user) return next(ApiError.unauthorized());
     if (!permissions.some((p) => req.user.can(p))) return next(ApiError.forbidden());
     next();
   };
+
+  // Read by `npm run permissions:audit`.
+  guard.isPermissionGuard = true;
+  guard.permissions = permissions;
+  return guard;
+};

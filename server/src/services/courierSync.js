@@ -5,6 +5,7 @@ import { Order } from '../models/Order.js';
 import { OrderStatusHistory } from '../models/OrderStatusHistory.js';
 import { syncStatus } from './courierService.js';
 import { onOrderStatusChanged } from './orderLifecycle.js';
+import { logActivity } from './activityLog.js';
 
 export const logHistory = (orderId, status, note) =>
   OrderStatusHistory.create({ order: orderId, status, note: String(note).slice(0, 1000) });
@@ -32,7 +33,16 @@ export async function updateOrderWithTransition(orderId, resolved, buildSet = ()
     // eslint-disable-next-line no-await-in-loop
     const result = await Order.updateOne({ _id: order._id, status: order.status }, { $set: update });
     if (result.matchedCount === 1) {
-      if (newStatus) onOrderStatusChanged(order._id, newStatus);
+      if (newStatus) {
+        onOrderStatusChanged(order._id, newStatus);
+        // updateOne skips the Mongoose hooks, so log the change here (no actor in webhooks = "System").
+        logActivity({
+          logName: 'order',
+          event: 'updated',
+          subject: { type: 'Order', id: order._id, label: order.orderNumber },
+          properties: { attributes: { status: newStatus }, old: { status: order.status } },
+        });
+      }
       return done;
     }
   }

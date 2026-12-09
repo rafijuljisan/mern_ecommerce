@@ -2,14 +2,16 @@ import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { FbCapiEvent } from '../models/FbCapiEvent.js';
 import { getBoolSetting, getSetting } from './settingsService.js';
+import { JOBS } from '../config/jobs.js';
+import { RetryLater, enqueue } from './jobQueue.js';
 
 /**
  * Server-side Meta (Facebook) + TikTok Conversions API sender: port of FacebookConversionService,
  * TikTokConversionService and the two queue jobs.
  *
  * Every event is stored in fb_capi_events first (durable record), then delivered to the Cloudflare
- * worker in the background with retries (4 attempts: now, +10s, +30s, +90s). Retries run in this
- * process, so an event still "pending" after a crash is not retried automatically.
+ * worker by the job queue with retries (4 attempts: now, +10s, +30s, +90s). The queue is stored in
+ * MongoDB, so a restart or crash never loses a pending event.
  */
 
 /** Server-only custom order events (OrderLifecycleTracker). */
@@ -299,17 +301,16 @@ async function deliverOnce(rowId) {
   return null;
 }
 
-async function runDelivery(rowId) {
-  let next = null;
-  try {
-    next = await deliverOnce(rowId);
-  } catch (err) {
-    console.error('Conversion delivery crashed:', String(rowId), err.message);
-  }
-  if (next !== null) setTimeout(() => runDelivery(rowId), next).unref();
+/** Queue handler: one attempt. A temporary failure throws RetryLater with the 10s / 30s / 90s delay. */
+export async function deliverConversion(rowId) {
+  const next = await deliverOnce(rowId);
+  if (next !== null) throw new RetryLater(next);
 }
 
 /** Background delivery: the caller (an admin tapping "Confirm Purchase") never waits for Meta. */
 function scheduleDelivery(rowId) {
-  setImmediate(() => runDelivery(rowId));
+  // maxAttempts is a safety net only: deliverOnce() already stops after MAX_ATTEMPTS.
+  enqueue(JOBS.CONVERSION_DELIVER, { rowId: String(rowId) }, { maxAttempts: MAX_ATTEMPTS + 2 }).catch((err) => {
+    console.error('Could not queue conversion delivery:', String(rowId), err.message);
+  });
 }

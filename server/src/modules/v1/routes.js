@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { requireAdmin, requirePermission } from '../../middleware/auth.js';
+import { chatUpload } from '../../middleware/chatUpload.js';
 import { validate } from '../../middleware/validate.js';
 import { activityContext } from '../../middleware/activityContext.js';
 import { googleLogin, login, loginLimiter, logout, me, v1Authenticate } from './auth.js';
 import { v1ErrorHandler, v1NotFound } from './errors.js';
 import * as bulk from './bulk.js';
+import * as chatApi from './chat.js';
 import * as courier from './courier.js';
 import * as pickup from './pickup.js';
 import * as dashboard from './dashboard.js';
@@ -130,6 +132,21 @@ n.post('/read-all', notifications.markAllRead);
 n.delete('/', notifications.destroyAll);
 n.patch('/:id/read', notifications.uuidParam, notifications.markRead);
 authed.use('/notifications', n);
+
+/* ------------------------------------- team chat ------------------------------------- */
+// Same abilities as Laravel: chat.view for everything, chat.send for writing and mention search.
+const chat = Router();
+const chatSend = requirePermission('chat.send');
+chat.use(requirePermission('chat.view'));
+chat.get('/unread-count', chatApi.unreadCount);
+chat.get('/conversations', chatApi.conversations);
+chat.get('/conversations/:conversation(\\d+)/messages', chatApi.messages);
+chat.post('/conversations/:conversation(\\d+)/messages', chatSend, chatUpload, validate(s.sendChatMessageSchema), chatApi.send);
+chat.patch('/messages/:message(\\d+)', chatSend, validate(s.editChatMessageSchema), chatApi.update);
+chat.delete('/messages/:message(\\d+)', chatSend, chatApi.destroy);
+chat.get('/mentions', chatSend, chatApi.mentions);
+chat.get('/attachments/:attachment(\\d+)', chatApi.attachment);
+authed.use('/chat', chat);
 
 authed.post('/device-tokens', validate(s.deviceTokenSchema), deviceTokens.store);
 authed.delete('/device-tokens', deviceTokens.mergeQuery, validate(s.deviceTokenRemoveSchema), deviceTokens.destroy);

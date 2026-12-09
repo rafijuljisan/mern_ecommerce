@@ -26,6 +26,15 @@ const schema = z.object({
   CARRYBEE_PASSWORD: z.string().default(''),
   // Firebase service-account JSON file (FCM push for the mobile app). Empty = push off; the bell still works.
   FIREBASE_CREDENTIALS: z.string().default(''),
+  // Private files (chat attachments). Laravel's `local` disk. Needs a persistent volume in Docker.
+  CHAT_STORAGE_DIR: z.string().default('storage/private'),
+  // Background jobs + scheduler. Set WORKER_ENABLED=false on an API-only instance.
+  WORKER_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  QUEUE_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(3),
+  QUEUE_POLL_MS: z.coerce.number().int().min(250).default(2000),
 });
 
 const parsed = schema.safeParse(process.env);

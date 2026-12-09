@@ -60,8 +60,14 @@ export function AuthProvider({ children }) {
 
   const permissions = useMemo(() => new Set(state.user?.permissions ?? []), [state.user]);
 
-  const can = useCallback((permission) => permissions.has(permission), [permissions]);
-  const canAny = useCallback((...list) => list.some((permission) => permissions.has(permission)), [permissions]);
+  const isSuperAdmin = Boolean(state.user?.isSuperAdmin);
+
+  // Laravel's Gate::before: a super admin passes every check, even without listed permissions.
+  const can = useCallback((permission) => isSuperAdmin || permissions.has(permission), [isSuperAdmin, permissions]);
+  const canAny = useCallback(
+    (...list) => isSuperAdmin || list.some((permission) => permissions.has(permission)),
+    [isSuperAdmin, permissions]
+  );
 
   const value = useMemo(
     () => ({

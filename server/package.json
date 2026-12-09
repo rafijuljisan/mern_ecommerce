@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node src/seeds/seed.js"
+    "seed": "node src/seeds/seed.js",
+    "permissions:sync": "node src/seeds/sync-permissions.js",
+    "permissions:audit": "node src/seeds/audit-permissions.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

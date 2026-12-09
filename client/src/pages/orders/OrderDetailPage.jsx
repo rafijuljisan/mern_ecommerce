@@ -13,6 +13,7 @@ import {
   PaymentCard,
   SourceCard,
 } from '@/components/orders/OrderDetailCards';
+import CourierActions from '@/components/orders/CourierActions';
 import OrderNotes from '@/components/orders/OrderNotes';
 import OrderTimeline from '@/components/orders/OrderTimeline';
 import StatusChangeDialog from '@/components/orders/StatusChangeDialog';
@@ -142,6 +143,7 @@ export default function OrderDetailPage() {
           <CustomerCard order={order} />
           <PaymentCard order={order} />
           <DeliveryCard order={order} />
+          <CourierActions order={order} />
           <ConfirmationCard order={order} />
           <FraudCard order={order} />
           <SourceCard order={order} />

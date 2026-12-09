@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { RefreshCw, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { ORDER_LIST_KEY, ORDER_STATS_KEY, fetchOrderStats, fetchOrders } from '@/api/orders';
 import OrderStatusTabs from '@/components/orders/OrderStatusTabs';
+import PickupButton from '@/components/orders/PickupButton';
 import OrdersFilters, { FilterChips } from '@/components/orders/OrdersFilters';
 import OrdersTable from '@/components/orders/OrdersTable';
 import Alert from '@/components/ui/Alert';
@@ -105,10 +106,13 @@ export default function OrdersPage() {
           </p>
         </div>
 
-        <Button variant="secondary" size="sm" onClick={refresh} disabled={refreshing} aria-label="Refresh orders">
-          <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} aria-hidden="true" />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <PickupButton />
+          <Button variant="secondary" size="sm" onClick={refresh} disabled={refreshing} aria-label="Refresh orders">
+            <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} aria-hidden="true" />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       <OrderStatusTabs stats={statsQuery.data} active={activeTab} onSelect={selectTab} />

@@ -141,7 +141,7 @@ export function DeliveryCard({ order }) {
 
       {!hasCourier && !order.isDirectDelivery ? (
         <p className="px-5 pb-5 pt-3 text-sm text-slate-500">
-          No courier booked yet. Booking parcels from this panel is coming in a later step.
+          No courier booked yet.
         </p>
       ) : (
         <List>

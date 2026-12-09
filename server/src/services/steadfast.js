@@ -3,6 +3,8 @@ import { normalizeBdPhone } from '../utils/bdPhone.js';
 import { cacheForget, cacheHas, cacheRemember, cacheSet } from '../utils/memoryCache.js';
 import { limitText } from '../utils/text.js';
 import { getSetting } from './settingsService.js';
+import { JOBS } from '../config/jobs.js';
+import { enqueue } from './jobQueue.js';
 
 /**
  * Steadfast client (port of SteadfastService.php). Credentials come from the Settings
@@ -168,25 +170,27 @@ export async function checkAndStore(order, { fresh = false } = {}) {
  * created. Fire-and-forget; it never throws, so a Steadfast outage can never affect order placement.
  */
 export function queueHistoryCheck(orderId) {
-  setImmediate(async () => {
-    try {
-      const order = await Order.findById(orderId).select('customerPhone');
-      if (!order?.customerPhone || !(await isConfigured())) return;
+  // One attempt only, like Laravel's $tries = 1.
+  enqueue(JOBS.STEADFAST_HISTORY_CHECK, { orderId: String(orderId) }, { maxAttempts: 1 }).catch((err) =>
+    console.warn('Could not queue Steadfast history check:', err.message)
+  );
+}
 
-      // Paused after a 401/429 so automatic checks cannot trigger (or extend) Steadfast's lockout.
-      if (cacheHas(PAUSE_KEY)) return;
+/** Queue handler. Steadfast failures are stored on the order and never thrown. */
+export async function runHistoryCheck(orderId) {
+  const order = await Order.findById(orderId).select('customerPhone');
+  if (!order?.customerPhone || !(await isConfigured())) return;
 
-      try {
-        await checkAndStore(order);
-      } catch (err) {
-        if ([401, 429].includes(err.status)) {
-          cacheSet(PAUSE_KEY, true, PAUSE_MS);
-          console.warn(`Steadfast history checks paused for 60 minutes (HTTP ${err.status}).`);
-        }
-        console.warn('Steadfast courier history check failed', String(orderId), err.message);
-      }
-    } catch (err) {
-      console.warn('Steadfast history check skipped:', err.message);
+  // Paused after a 401/429 so automatic checks cannot trigger (or extend) Steadfast's lockout.
+  if (cacheHas(PAUSE_KEY)) return;
+
+  try {
+    await checkAndStore(order);
+  } catch (err) {
+    if ([401, 429].includes(err.status)) {
+      cacheSet(PAUSE_KEY, true, PAUSE_MS);
+      console.warn(`Steadfast history checks paused for 60 minutes (HTTP ${err.status}).`);
     }
-  });
+    console.warn('Steadfast courier history check failed', String(orderId), err.message);
+  }
 }
