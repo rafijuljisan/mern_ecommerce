@@ -22,7 +22,7 @@ export const NAV = [
   { type: 'heading', label: 'Main' },
   { type: 'link', to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, can: 'dashboard.view' },
   { type: 'link', to: '/orders', label: 'Orders', icon: ShoppingCart, can: 'orders.view' },
-  { type: 'link', to: '/order-confirmations', label: 'Order Confirmations', icon: ClipboardCheck, can: 'orders.view' },
+  { type: 'link', to: '/order-confirmations', label: 'Order Confirmations', icon: ClipboardCheck, can: 'orders.confirmations' },
   { type: 'link', to: '/products', label: 'Products', icon: Package, can: 'products.view' },
   { type: 'link', to: '/customers', label: 'Customers', icon: Users, can: 'customers.view' },
   { type: 'link', to: '/chat', label: 'Team Chat', icon: MessagesSquare, can: 'chat.view' },

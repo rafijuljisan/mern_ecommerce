@@ -118,7 +118,7 @@ async function ordersSection(canSales) {
       count: counts[key] ?? 0,
     })),
     recent: recent.map((order) => ({
-      id: order.numericId ?? String(order._id),
+      id: String(order._id),
       orderNumber: order.orderNumber,
       customerName: order.customerName,
       customerEmail: order.customerEmail ?? null,
