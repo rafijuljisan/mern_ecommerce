@@ -80,7 +80,12 @@ export async function adminList({ search, isActive } = {}) {
 
   const [rows, counts] = await Promise.all([
     Category.find(filter).sort({ sortOrder: 1, name: 1 }).lean(),
-    Product.aggregate([{ $group: { _id: '$category', n: { $sum: 1 } } }]),
+    // A product counts once for its main category and once for each extra category.
+    Product.aggregate([
+      { $project: { ids: { $setUnion: [['$category'], { $ifNull: ['$categories', []] }] } } },
+      { $unwind: '$ids' },
+      { $group: { _id: '$ids', n: { $sum: 1 } } },
+    ]),
   ]);
 
   const countMap = new Map(counts.map((c) => [String(c._id), c.n]));
@@ -90,7 +95,7 @@ export async function adminList({ search, isActive } = {}) {
 export async function adminGet(id) {
   const doc = await Category.findById(id).lean();
   if (!doc) throw ApiError.notFound('Category not found');
-  const productsCount = await Product.countDocuments({ category: id });
+  const productsCount = await Product.countDocuments({ $or: [{ category: id }, { categories: id }] });
   return toAdmin(doc, productsCount);
 }
 
@@ -115,6 +120,12 @@ async function assertValidParent(parentId, selfId) {
   }
 }
 
+/** Position after the last category of a level (parentId null = top level). */
+async function nextSortOrder(parentId) {
+  const last = await Category.findOne({ parent: parentId ?? null }).sort({ sortOrder: -1 }).select('sortOrder').lean();
+  return (last?.sortOrder ?? 0) + 1;
+}
+
 const COPY_FIELDS = ['name', 'image', 'metaTitle', 'metaDescription', 'ogImage', 'isActive', 'showOnMenu', 'sortOrder'];
 
 async function toData(body, existing) {
@@ -124,10 +135,18 @@ async function toData(body, existing) {
   if (body.slug) data.slug = await uniqueSlug(Category, body.slug, { excludeId: existing?._id });
   else if (!existing) data.slug = await uniqueSlug(Category, body.name);
 
+  const currentParent = existing ? parentIdOf(existing) : null;
+  const nextParent = body.parentId !== undefined ? body.parentId || null : currentParent;
+
   if (body.parentId !== undefined) {
     if (body.parentId) await assertValidParent(body.parentId, existing?._id);
-    data.parent = body.parentId ?? null;
+    data.parent = nextParent;
   }
+
+  // New categories, and categories moved to another level, go last among their new siblings.
+  const movedLevel = existing ? String(nextParent ?? '') !== String(currentParent ?? '') : true;
+  if (body.sortOrder === undefined && movedLevel) data.sortOrder = await nextSortOrder(nextParent);
+
   return data;
 }
 
@@ -163,4 +182,37 @@ export async function deleteCategory(id) {
 
   await doc.deleteOne();
   await deleteImages([doc.image, doc.ogImage]);
+}
+
+/**
+ * Saves a new order for one level. Ids that do not belong to that level are ignored, and
+ * siblings missing from `ids` keep their relative order after the listed ones, so positions
+ * always end up as a clean 1..n sequence.
+ */
+export async function reorderCategories({ parentId = null, ids }) {
+  const siblings = await Category.find({ parent: parentId ?? null })
+    .select('_id')
+    .sort({ sortOrder: 1, name: 1 })
+    .lean();
+
+  const siblingIds = siblings.map((c) => String(c._id));
+  const known = new Set(siblingIds);
+  const requested = [...new Set(ids)].filter((id) => known.has(id));
+
+  if (!requested.length) {
+    throw new ApiError(422, 'None of these categories belong to that level', [
+      { field: 'ids', message: 'None of these categories belong to that level' },
+    ]);
+  }
+
+  const requestedSet = new Set(requested);
+  const ordered = [...requested, ...siblingIds.filter((id) => !requestedSet.has(id))];
+
+  await Category.bulkWrite(
+    ordered.map((id, index) => ({
+      updateOne: { filter: { _id: id }, update: { $set: { sortOrder: index + 1 } } },
+    }))
+  );
+
+  return { updated: ordered.length };
 }

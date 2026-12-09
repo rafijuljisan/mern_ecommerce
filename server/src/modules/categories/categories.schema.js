@@ -25,3 +25,11 @@ export const adminListQuery = z.object({
 });
 
 export const publicTreeQuery = z.object({ menu: boolish.optional() });
+
+/** `ids` is the new order of the categories under `parentId` (null = top level). */
+export const reorderCategoriesSchema = {
+  body: z.object({
+    parentId: objectId.nullable().optional(),
+    ids: z.array(objectId).min(1, 'Nothing to reorder').max(500),
+  }),
+};

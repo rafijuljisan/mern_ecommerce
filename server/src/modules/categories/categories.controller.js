@@ -26,3 +26,7 @@ export const remove = asyncHandler(async (req, res) => {
   await service.deleteCategory(req.params.id);
   res.json({ success: true, message: 'Category deleted' });
 });
+
+export const reorder = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await service.reorderCategories(req.body) });
+});
