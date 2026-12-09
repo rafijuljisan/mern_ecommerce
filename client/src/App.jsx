@@ -17,6 +17,9 @@ import ProductsPage from '@/pages/products/ProductsPage';
 import ProductFormPage from '@/pages/products/ProductFormPage';
 import ActivityLogPage from '@/pages/ActivityLogPage';
 import CategoriesPage from '@/pages/categories/CategoriesPage';
+import CouponsPage from '@/pages/coupons/CouponsPage';
+import BannersPage from '@/pages/banners/BannersPage';
+import ShippingZonesPage from '@/pages/shipping/ShippingZonesPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
@@ -29,6 +32,9 @@ const MIGRATED = new Set([
   '/products/new',
   '/activity-log',
   '/categories',
+  '/coupons',
+  '/banners',
+  '/shipping-zones',
 ]);
 const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
 
@@ -116,6 +122,31 @@ export default function App() {
             element={
               <RequirePermission permission="categories.view">
                 <CategoriesPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="coupons"
+            element={
+              <RequirePermission permission="coupons.view">
+                <CouponsPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="banners"
+            element={
+              <RequirePermission permission="banners.view">
+                <BannersPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="shipping-zones"
+            element={
+              <RequirePermission permission="shipping-zone.view">
+                <ShippingZonesPage />
               </RequirePermission>
             }
           />
