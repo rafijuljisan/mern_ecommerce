@@ -18,6 +18,7 @@ import { forManual } from '../../services/trafficSource.js';
 import { effectivePrice } from '../products/pricing.js';
 import { calculateShippingCharge } from '../shipping/shipping.calc.js';
 import { trackPurchase } from '../../services/analytics.js';
+import { notifyAdmins } from '../../services/adminNotifications.js';
 import { queueHistoryCheck } from '../../services/steadfast.js';
 import { getDetail } from './orders.service.js';
 
@@ -186,6 +187,9 @@ export async function createAdminOrder(data, incompleteId, admin) {
   }
   // Display-only Steadfast delivery history for the new order (fire-and-forget, never throws).
   queueHistoryCheck(order._id);
+
+  // Bell + push for the OTHER admins (the creator already knows). Never affects the order.
+  notifyAdmins('new_order', { order, exceptUserId: admin._id }).catch((err) => console.warn('New order notification skipped:', err.message));
 
   // A manual order clears any abandoned-checkout record for the same phone.
   if (!io) await markRecovered(order.customerPhone).catch(() => {});

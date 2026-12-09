@@ -9,6 +9,7 @@ import { formatDhaka, parseDhakaDate } from '../../utils/dhaka.js';
 import { normalizeBdPhone } from '../../utils/bdPhone.js';
 import { latestTrackingFor } from '../../services/courierTracking.js';
 import { currentReturnRequest } from '../../services/returnRequests.js';
+import { notifyNoteAdded } from '../../services/orderNoteNotifications.js';
 import { sourceLabel } from '../../services/trafficSource.js';
 import { captureConfirmation, confirmationNoteBody } from '../orders/orders.confirm.js';
 import { buildOrderFilter } from '../orders/orders.filters.js';
@@ -242,7 +243,8 @@ export const addNote = asyncHandler(async (req, res) => {
   // The route only needs orders.notes (view); writing needs orders.edit, like the web admin.
   if (!req.user.can('orders.edit')) throw ApiError.forbidden();
 
-  await OrderNote.create({ order: req.order._id, user: req.user._id, body: req.body.body.trim() });
+  const note = await OrderNote.create({ order: req.order._id, user: req.user._id, body: req.body.body.trim() });
+  notifyNoteAdded(note).catch((err) => console.warn('Order note notification skipped:', err.message));
   await respond(res, req.order, req.user);
 });
 

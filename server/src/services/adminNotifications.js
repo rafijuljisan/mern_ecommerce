@@ -1,11 +1,22 @@
+import { adminIds, courierNoteNotification, deliver, newOrderNotification, returnRequestNotification } from './notifications.js';
+
 /**
- * Seam for the admin bell + push notifications (Laravel: ReturnRequestNotification and
- * CourierNoteNotification). Phase 3 connects this to the in-app notification list and push.
- * Until then nothing is delivered; the event is only logged.
+ * Bell + push for every super admin (Laravel: User::where('is_admin', true)->each->notify()).
+ * Callers wrap this in try/catch (or .catch), so a notification problem never affects the real work.
  *
- * @param {'return_request'|'courier_note'} type
- * @param {{ order: object, data: object, exceptUserId?: any }} event
+ * @param {'new_order'|'return_request'|'courier_note'} type
+ * @param {{ order: object, data?: object, exceptUserId?: any }} event
+ *   exceptUserId: the admin who triggered it and does not need an alert
  */
-export async function notifyAdmins(type, { order }) {
-  console.info(`Admin notification "${type}" for order ${order.numericId ?? order._id} not delivered yet (arrives with Phase 3).`);
+const BUILDERS = {
+  new_order: (order) => newOrderNotification(order),
+  return_request: (order, data) => returnRequestNotification(order, data),
+  courier_note: (order, data) => courierNoteNotification(order, data.message, Boolean(data.isRiderNote)),
+};
+
+export async function notifyAdmins(type, { order, data = {}, exceptUserId = null }) {
+  const build = BUILDERS[type];
+  if (!build) throw new Error(`Unknown admin notification type "${type}".`);
+
+  await deliver(await adminIds(exceptUserId), build(order, data));
 }

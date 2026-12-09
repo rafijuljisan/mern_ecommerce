@@ -24,6 +24,8 @@ const schema = z.object({
   // Carrybee merchant-dashboard login, used for customer delivery history (not the booking API keys)
   CARRYBEE_PHONE: z.string().default(''),
   CARRYBEE_PASSWORD: z.string().default(''),
+  // Firebase service-account JSON file (FCM push for the mobile app). Empty = push off; the bell still works.
+  FIREBASE_CREDENTIALS: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

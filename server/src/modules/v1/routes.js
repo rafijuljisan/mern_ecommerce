@@ -8,7 +8,9 @@ import * as courier from './courier.js';
 import * as pickup from './pickup.js';
 import * as dashboard from './dashboard.js';
 import * as documents from './documents.js';
+import * as deviceTokens from './deviceTokens.js';
 import * as leads from './leads.js';
+import * as notifications from './notifications.js';
 import * as orderForm from './orderForm.js';
 import * as extras from './orderExtras.js';
 import * as orders from './orders.js';
@@ -117,6 +119,19 @@ l.post('/:incompleteOrder/abandon', edit, leads.markAbandoned);
 l.post('/:incompleteOrder/confirm', edit, orderForm.confirmIncomplete);
 l.delete('/:incompleteOrder', edit, leads.destroy);
 authed.use('/incomplete-orders', l);
+
+/* ------------------------- in-app notification bell + push tokens ------------------------- */
+// Same as Laravel: any signed-in admin, no extra permission. Static paths are declared before /:id/read.
+const n = Router();
+n.get('/', validate({ query: s.notificationIndexQuery }), notifications.index);
+n.get('/unread-count', notifications.unreadCount);
+n.post('/read-all', notifications.markAllRead);
+n.delete('/', notifications.destroyAll);
+n.patch('/:id/read', notifications.uuidParam, notifications.markRead);
+authed.use('/notifications', n);
+
+authed.post('/device-tokens', validate(s.deviceTokenSchema), deviceTokens.store);
+authed.delete('/device-tokens', deviceTokens.mergeQuery, validate(s.deviceTokenRemoveSchema), deviceTokens.destroy);
 
 v1.use(authed);
 v1.use(v1NotFound);

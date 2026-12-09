@@ -10,6 +10,7 @@ import { evaluate as evaluateFraud, validateAddress, validateName } from '../../
 import { fromPayload } from '../../services/trafficSource.js';
 import { quoteCart } from '../cart/cart.service.js';
 import { statusLabel } from '../../config/orderStatus.js';
+import { notifyAdmins } from '../../services/adminNotifications.js';
 import { queueHistoryCheck } from '../../services/steadfast.js';
 
 const text = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
@@ -204,6 +205,9 @@ export async function placeOrder(input, ctx) {
 
   // Display-only Steadfast delivery history (fire-and-forget, never throws).
   queueHistoryCheck(order._id);
+
+  // Bell + push for every admin. Never affects the order.
+  notifyAdmins('new_order', { order }).catch((err) => console.warn('New order notification skipped:', err.message));
 
   return {
     order: {

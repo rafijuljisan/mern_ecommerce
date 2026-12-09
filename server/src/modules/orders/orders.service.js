@@ -9,6 +9,7 @@ import { buildMeta } from '../../utils/pagination.js';
 import { STATUS_FLOW, statusLabel } from '../../config/orderStatus.js';
 import { captureConfirmation, confirmationNoteBody } from './orders.confirm.js';
 import { buildOrderFilter, NEEDS_ATTENTION } from './orders.filters.js';
+import { notifyNoteAdded } from '../../services/orderNoteNotifications.js';
 import { presentNote, presentOrderDetail, presentOrderRow } from './orders.presenter.js';
 
 export const HEAVY_LIST_FIELDS = '-fraudData -steadfastCheckData -lastTouch -userAgent';
@@ -126,6 +127,7 @@ export async function addNote(id, body, user) {
   if (!(await Order.exists({ _id: id }))) throw ApiError.notFound('Order not found');
 
   const note = await OrderNote.create({ order: id, user: user._id, body });
+  notifyNoteAdded(note).catch((err) => console.warn('Order note notification skipped:', err.message));
   return presentNote({ ...note.toObject(), user: { _id: user._id, name: user.name } });
 }
 

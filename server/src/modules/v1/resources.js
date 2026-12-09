@@ -230,6 +230,27 @@ export function orderResource(o, ctx) {
   return resource;
 }
 
+/** NotificationResource: one entry of the admin bell (every notification type shares the same table). */
+export function notificationResource(n) {
+  const data = n.data && typeof n.data === 'object' && !Array.isArray(n.data) ? n.data : {};
+  const int = (v) => (v === undefined || v === null ? null : parseInt(v, 10) || 0);
+
+  return {
+    id: n.uuid ?? String(n._id),
+    type: data.type ?? 'general',
+    message: data.message ?? 'Notification',
+    excerpt: data.excerpt ?? null,
+    order_id: int(data.order_id),
+    conversation_id: int(data.conversation_id),
+    order_number: data.order_number ?? null,
+    customer_name: data.customer_name ?? null,
+    total: float(data.total),
+    is_read: n.readAt !== null && n.readAt !== undefined,
+    read_at: iso(n.readAt),
+    created_at: iso(n.createdAt),
+  };
+}
+
 /** IncompleteOrderResource. productIds: Map(_id string -> integer id) for the cart snapshot. */
 export function incompleteOrderResource(io, productIds = new Map()) {
   const callStatus = io.callStatus ?? 'not_called';

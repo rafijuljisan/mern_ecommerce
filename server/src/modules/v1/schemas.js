@@ -111,6 +111,26 @@ export const callStatusSchema = { body: z.object({ status: oneOf('status', CALL_
 
 export const productSearchQuery = z.object({ q: optional(str('q', 100)) }).passthrough();
 
+/* ------------------------------ notifications, device tokens ------------------------------ */
+
+export const notificationIndexQuery = z
+  .object({ per_page: optional(int('per_page', 1, 50)), unread: optional(bool), page: optional(int('page', 1, 100000)) })
+  .passthrough();
+
+export const deviceTokenSchema = {
+  body: z.object({
+    token: z
+      .string(required('token'))
+      .min(1, 'The token field is required.')
+      .max(255, 'The token field must not be greater than 255 characters.'),
+    platform: optional(oneOf('platform', ['android', 'ios'])),
+  }),
+};
+
+export const deviceTokenRemoveSchema = {
+  body: z.object({ token: z.string(required('token')).min(1, 'The token field is required.') }),
+};
+
 /* ---------------------------- dashboard, bulk, items, fraud ---------------------------- */
 
 const isBlank = (v) => v === undefined || v === null || v === '';
