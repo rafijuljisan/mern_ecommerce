@@ -12,6 +12,13 @@ import {
   updateProductSchema,
 } from './products.schema.js';
 import * as controller from './products.controller.js';
+import { imageUpload } from '../../middleware/upload.js';
+import { imageUrls, saveImage } from '../../services/imageService.js';
+import { ApiError } from '../../utils/ApiError.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+
+// Folders the admin product form may upload into (gallery/OG images, and images pasted into the editor).
+const UPLOAD_FOLDERS = ['products', 'editor'];
 
 export const publicRoutes = Router();
 publicRoutes.get('/', validate({ query: publicProductQuery }), controller.publicList);
@@ -24,6 +31,30 @@ adminRoutes.post('/', requirePermission('products.create'), validate(createProdu
 // Fixed paths must be declared before "/:id".
 adminRoutes.post('/check-sku', requirePermission('products.view'), validate(checkSkuSchema), controller.checkSku);
 adminRoutes.post('/bulk', requirePermission('products.edit'), validate(bulkSchema), controller.bulk);
+
+adminRoutes.post(
+  '/images',
+  requirePermission('products.create', 'products.edit'),
+  imageUpload,
+  asyncHandler(async (req, res) => {
+    const [upload] = req.files ?? [];
+    if (!upload) throw new ApiError(422, 'Choose an image to upload');
+
+    const folder = UPLOAD_FOLDERS.includes(req.query.folder) ? req.query.folder : 'products';
+
+    let saved;
+    try {
+      saved = await saveImage(upload.buffer, folder);
+    } catch {
+      throw new ApiError(422, 'That file could not be read as an image');
+    }
+
+    res.status(201).json({
+      success: true,
+      data: { file: saved.file, width: saved.width, height: saved.height, urls: imageUrls(saved.file) },
+    });
+  })
+);
 
 adminRoutes.get('/:id', requirePermission('products.view'), validate({ params: idParams }), controller.get);
 adminRoutes.put(

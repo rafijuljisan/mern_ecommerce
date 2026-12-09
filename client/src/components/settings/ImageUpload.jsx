@@ -16,7 +16,7 @@ const CHECKERBOARD = {
 };
 
 /** Click or drag-and-drop uploader. `onChange(ref, urls)` is called after a successful upload. */
-export default function ImageUpload({ value, onChange, maxMB, tile = 'wide', disabled, id }) {
+export default function ImageUpload({ value, onChange, maxMB, tile = 'wide', disabled, id, uploader = uploadSettingImage }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -39,7 +39,7 @@ export default function ImageUpload({ value, onChange, maxMB, tile = 'wide', dis
 
     setBusy(true);
     try {
-      const result = await uploadSettingImage(file);
+      const result = await uploader(file);
       onChange(result.file, result.urls);
     } catch (uploadError) {
       setError(parseApiError(uploadError, 'Upload failed. Please try again.').message);
