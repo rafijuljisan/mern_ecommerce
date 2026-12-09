@@ -77,6 +77,8 @@ export async function htmlToPdf(html, options = {}) {
   const page = await browser.newPage();
   try {
     await page.setContent(html, { waitUntil: 'load', timeout: 30_000 });
+    // The embedded Bengali font must be decoded before printing, or the first PDF can fall back to another font.
+    await page.evaluate(() => document.fonts.ready);
     return Buffer.from(await page.pdf({ printBackground: true, ...options }));
   } finally {
     await page.close().catch(() => {});

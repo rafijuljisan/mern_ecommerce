@@ -145,6 +145,22 @@ orderSchema.pre('validate', async function assignOrderNumber(next) {
   }
 });
 
+// Port of OrderTrackingObserver: remember whether this save changes the status, then fire the
+// Shipped / Delivered / Returning / Returned events afterwards (loaded lazily to avoid an import cycle).
+orderSchema.pre('save', function rememberStatusChange(next) {
+  this.$locals.statusChanged = !this.isNew && this.isModified('status');
+  next();
+});
+
+orderSchema.post('save', (doc) => {
+  if (!doc.$locals.statusChanged) return;
+  doc.$locals.statusChanged = false;
+
+  import('../services/orderLifecycle.js')
+    .then(({ onOrderStatusChanged }) => onOrderStatusChanged(doc._id, doc.status))
+    .catch((err) => console.warn('Order lifecycle hook skipped:', err.message));
+});
+
 orderSchema.plugin(numericIdPlugin);
 
 export const Order = mongoose.model('Order', orderSchema);

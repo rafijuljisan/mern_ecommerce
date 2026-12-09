@@ -1,5 +1,7 @@
 import { DELIVERY_DIRECT, statusLabel } from '../../config/orderStatus.js';
 import { Order } from '../../models/Order.js';
+import { syncCourierStatus } from '../../services/courierSync.js';
+import { ApiError } from '../../utils/ApiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { log, moveTo } from './orders.js';
 
@@ -82,6 +84,42 @@ export const markPaid = asyncHandler(async (req, res) => {
     order.paymentStatus = 'paid';
     await order.save();
     done += 1;
+  }
+
+  bulkResponse(res, done, skipped);
+});
+
+/**
+ * Port of Orders::applyBulkSync(): the same guarded courier sync as the single-order endpoint (booked
+ * parcels only, never overrides a manual cancel/hold, forward-only). Orders are synced one after
+ * another because each one calls the courier's API; the app sends at most 25 per request.
+ */
+export const syncCourier = asyncHandler(async (req, res) => {
+  const { ids } = req.body;
+  const orders = await Order.find({ numericId: { $in: ids }, courier: { $nin: [null, ''] } })
+    .sort({ numericId: 1 })
+    .select('numericId orderNumber');
+
+  if (!orders.length) throw new ApiError(422, 'None of the selected orders have a courier booked.');
+
+  const skipped = [];
+  const notBooked = ids.length - orders.length;
+  if (notBooked > 0) skipped.push(`${notBooked} order(s) have no courier booked`);
+
+  let done = 0;
+  for (const order of orders) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const result = await syncCourierStatus(order._id, { historyNote: 'Auto-updated from courier bulk sync' });
+      if (!result) {
+        skipped.push(`${orderLabel(order)} (no status returned)`);
+        continue;
+      }
+      done += 1;
+    } catch (err) {
+      console.error('Bulk courier sync failed (API)', order.numericId, err);
+      skipped.push(`${orderLabel(order)} (sync failed)`);
+    }
   }
 
   bulkResponse(res, done, skipped);

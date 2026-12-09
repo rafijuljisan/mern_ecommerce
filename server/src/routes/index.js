@@ -15,6 +15,7 @@ import trackingRoutes from '../modules/tracking/tracking.routes.js';
 import accountRoutes from '../modules/account/account.routes.js';
 import { adminRoutes as incompleteAdmin, publicRoutes as leadsPublic } from '../modules/incomplete/incomplete.routes.js';
 import uploadRoutes from '../modules/uploads/uploads.routes.js';
+import webhookRoutes from '../modules/webhooks/webhooks.routes.js';
 import { adminRoutes as dashboardAdmin } from '../modules/dashboard/dashboard.routes.js';
 
 const router = Router();
@@ -39,6 +40,7 @@ router.use('/checkout', checkoutRoutes);
 router.use('/leads', leadsPublic);
 router.use('/track', trackingRoutes);
 router.use('/account', accountRoutes);
+router.use('/webhooks', webhookRoutes);
 
 /* ------------------------------ admin (staff only) ------------------------------ */
 const admin = Router();

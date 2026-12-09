@@ -4,6 +4,8 @@ import { validate } from '../../middleware/validate.js';
 import { googleLogin, login, loginLimiter, logout, me, v1Authenticate } from './auth.js';
 import { v1ErrorHandler, v1NotFound } from './errors.js';
 import * as bulk from './bulk.js';
+import * as courier from './courier.js';
+import * as pickup from './pickup.js';
 import * as dashboard from './dashboard.js';
 import * as documents from './documents.js';
 import * as leads from './leads.js';
@@ -61,6 +63,7 @@ o.post('/:order/release-hold', edit, orders.releaseHold);
 o.post('/labels', validate(s.labelsSchema), documents.labels);
 o.post('/bulk/status', edit, validate(s.bulkStatusSchema), bulk.updateStatus);
 o.post('/bulk/mark-paid', edit, validate(s.bulkIdsSchema), bulk.markPaid);
+o.post('/bulk/sync-courier', edit, validate(s.bulkSyncSchema), bulk.syncCourier);
 
 // Read-only extras (orders.view, like Laravel's group gate).
 o.get('/:order/ip-location', extras.ipLocation);
@@ -78,7 +81,30 @@ o.post('/:order/fraud/mark-safe', edit, extras.markAsSafe);
 o.post('/:order/fraud/clear-flag', edit, extras.unflagOrder);
 o.post('/:order/direct-delivery', edit, validate(s.directDeliverySchema), extras.markDirectDelivery);
 o.post('/:order/direct-delivery/undo', edit, extras.revertDirectDelivery);
+
+// Courier booking (Steadfast + Carrybee)
+o.get('/:order/courier/options', edit, courier.options);
+o.post('/:order/courier/book', edit, validate(s.bookCourierSchema), courier.book);
+o.post('/:order/courier/sync', edit, courier.sync);
+
+// Steadfast return requests
+o.post('/:order/return-request', edit, validate(s.returnRequestSchema), courier.requestReturn);
+o.post('/:order/return-request/sync', edit, courier.syncReturn);
 authed.use('/orders', o);
+
+/* -------------------- Steadfast pickup + Carrybee location pickers -------------------- */
+const p = Router();
+p.use(requirePermission('orders.view'));
+p.get('/status', pickup.status);
+p.post('/request', edit, validate(s.pickupRequestSchema), pickup.requestPickup);
+authed.use('/pickup', p);
+
+const cb = Router();
+cb.use(edit);
+cb.get('/cities', courier.carrybeeCitiesList);
+cb.get('/cities/:cityId(\\d+)/zones', courier.carrybeeZonesList);
+cb.get('/cities/:cityId(\\d+)/zones/:zoneId(\\d+)/areas', courier.carrybeeAreasList);
+authed.use('/courier/carrybee', cb);
 
 /* ------------------------------- incomplete orders ------------------------------- */
 const l = Router();

@@ -37,7 +37,8 @@ export function v1ErrorHandler(err, _req, res, _next) {
   else if (status === 422 && err.errors?.length) {
     const errors = groupErrors(err.errors);
     body = { message: laravelMessage(errors), errors };
-  } else if (status >= 500) {
+  } else if (status >= 500 && !err.isOperational) {
+    // Unexpected crash: hide the details. Deliberate ApiErrors (502 courier down, 503 PDF engine) keep their message, like Laravel.
     console.error(err);
     body = { message: 'Server Error' };
   } else body = { message: err.message || 'Error' };

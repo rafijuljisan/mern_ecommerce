@@ -1,3 +1,4 @@
+import { CourierTrackingEvent } from '../../models/CourierTrackingEvent.js';
 import { Order } from '../../models/Order.js';
 import { OrderNote } from '../../models/OrderNote.js';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory.js';
@@ -6,6 +7,8 @@ import { ApiError } from '../../utils/ApiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { formatDhaka, parseDhakaDate } from '../../utils/dhaka.js';
 import { normalizeBdPhone } from '../../utils/bdPhone.js';
+import { latestTrackingFor } from '../../services/courierTracking.js';
+import { currentReturnRequest } from '../../services/returnRequests.js';
 import { sourceLabel } from '../../services/trafficSource.js';
 import { captureConfirmation, confirmationNoteBody } from '../orders/orders.confirm.js';
 import { buildOrderFilter } from '../orders/orders.filters.js';
@@ -46,10 +49,12 @@ export async function buildOrderResource(orderId, user) {
 
   const productIds = (order.items ?? []).map((i) => i.product).filter(Boolean);
 
-  const [products, notes, history, historyRow] = await Promise.all([
+  const [products, notes, history, trackingEvents, returnRequest, historyRow] = await Promise.all([
     productIds.length ? Product.find({ _id: { $in: productIds } }).select('numericId weightGrams images').lean() : [],
     canViewNotes ? OrderNote.find({ order: order._id }).sort({ createdAt: -1, _id: -1 }).populate('user', 'name').lean() : [],
     OrderStatusHistory.find({ order: order._id }).select('status note createdAt').lean(),
+    CourierTrackingEvent.find({ order: order._id }).sort({ eventAt: 1, _id: 1 }).lean(),
+    currentReturnRequest(order),
     order.customerPhone
       ? Order.aggregate([
           { $match: { customerPhone: order.customerPhone, _id: { $ne: order._id } } },
@@ -72,6 +77,8 @@ export async function buildOrderResource(orderId, user) {
     products: new Map(products.map((p) => [String(p._id), p])),
     notes,
     history,
+    trackingEvents,
+    returnRequest,
     customerHistory: { total: row?.total ?? 0, cancelled: row?.cancelled ?? 0, returned: row?.returned ?? 0, delivered: row?.delivered ?? 0 },
     canViewNotes,
     canAddNotes,
@@ -126,7 +133,16 @@ export const index = asyncHandler(async (req, res) => {
     Order.countDocuments(filter),
   ]);
 
-  res.json(paginate({ req, items: rows.map((o) => orderListResource(o)), page, perPage, total }));
+  const latest = await latestTrackingFor(rows.map((o) => o._id));
+  res.json(
+    paginate({
+      req,
+      items: rows.map((o) => orderListResource(o, { latestTracking: latest.get(String(o._id)) ?? null })),
+      page,
+      perPage,
+      total,
+    })
+  );
 });
 
 export const show = asyncHandler(async (req, res) => {

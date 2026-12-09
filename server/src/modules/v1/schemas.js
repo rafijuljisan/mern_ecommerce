@@ -208,3 +208,51 @@ export const cancelAndFlagSchema = {
 };
 
 export const directDeliverySchema = { body: z.object({ note: optional(str('note', 200)) }) };
+
+/* ------------------------------ courier, pickup, returns ------------------------------ */
+
+export const bulkSyncSchema = { body: z.object({ ids: idList('ids', 25) }) };
+
+export const returnRequestSchema = { body: z.object({ reason: optional(str('reason', 500)) }) };
+
+export const pickupRequestSchema = {
+  body: z.object({ quantity: optional(int('quantity', 1, 9999)), note: optional(str('note', 500)) }),
+};
+
+const idField = (field) => optional(int(field, 0, 2_147_483_647));
+
+export const bookCourierSchema = {
+  body: z
+    .object({
+      courier: z.preprocess(
+        blank,
+        z.string(required('courier')).refine((v) => ['steadfast', 'carrybee'].includes(v), 'The selected courier is invalid.')
+      ),
+      // Steadfast
+      district_name: optional(str('district_name', 100)),
+      thana_name: optional(str('thana_name', 100)),
+      // Carrybee
+      city_id: idField('city_id'),
+      zone_id: idField('zone_id'),
+      area_id: idField('area_id'),
+      delivery_type: optional(
+        z.coerce.number().refine((v) => [1, 2].includes(v), 'The selected delivery type is invalid.')
+      ),
+      store_id: optional(str('store_id', 100)),
+      weight_grams: optional(
+        z.coerce
+          .number({ invalid_type_error: 'The weight grams field must be an integer.' })
+          .int('The weight grams field must be an integer.')
+          .min(1, 'The weight grams field must be at least 1.')
+          .max(25000, 'The weight grams field must not be greater than 25000.')
+      ),
+    })
+    .superRefine((v, ctx) => {
+      const need = { steadfast: ['district_name', 'thana_name'], carrybee: ['city_id', 'zone_id'] }[v.courier] ?? [];
+      for (const field of need) {
+        if (isBlank(v[field])) {
+          ctx.addIssue({ code: 'custom', path: [field], message: `The ${label(field)} field is required when courier is ${v.courier}.` });
+        }
+      }
+    }),
+};

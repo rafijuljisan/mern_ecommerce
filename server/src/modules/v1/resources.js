@@ -1,4 +1,5 @@
 import { needsAttention, salesChannelLabel, statusColor, statusLabel } from '../../config/orderStatus.js';
+import { canRequestReturn, isSteadfastParcel } from '../../config/courier.js';
 import { CALL_STATUSES } from '../../config/incompleteOrder.js';
 import { imageUrls } from '../../services/imageService.js';
 import { sourceLabel } from '../../services/trafficSource.js';
@@ -68,7 +69,7 @@ const trackingEventResource = (e) => ({
  * ctx: { user, products: Map(_id->product), notes, history, customerHistory, trackingEvents, canViewNotes, canAddNotes }
  */
 export function orderResource(o, ctx) {
-  const { user, products, notes = [], history = [], customerHistory = null, trackingEvents = [], canViewNotes, canAddNotes } = ctx;
+  const { user, products, notes = [], history = [], customerHistory = null, trackingEvents = [], returnRequest = null, canViewNotes, canAddNotes } = ctx;
 
   const events = [...trackingEvents].sort((a, b) => new Date(a.eventAt) - new Date(b.eventAt));
   const latest = events.at(-1) ?? null;
@@ -161,11 +162,18 @@ export function orderResource(o, ctx) {
     is_direct_delivery: o.deliveryMethod === 'direct',
     ip_address: o.ipAddress ?? null,
 
-    // Return requests are connected together with the courier integration.
+    // Same rules as the web order page's Return Request card.
     return_request: {
-      is_steadfast: o.courier === 'steadfast' && Boolean(o.consignmentId),
-      can_request: false,
-      request: null,
+      is_steadfast: isSteadfastParcel(o),
+      can_request: returnRequest === null && Boolean(user.can('orders.edit')) && canRequestReturn(o),
+      request: returnRequest
+        ? {
+            id: returnRequest.id ?? null,
+            status: String(returnRequest.status ?? '').toLowerCase(),
+            reason: returnRequest.reason ?? null,
+            created_at: returnRequest.created_at ?? null,
+          }
+        : null,
     },
 
     can_edit_items: Boolean(user.can('orders.edit')) && !o.courier && EDITABLE_ITEM_STATUSES.includes(o.status),

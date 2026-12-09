@@ -4,19 +4,13 @@ import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { formatMoney, limitText } from '../utils/text.js';
 import { esc, FONT_STACK, fontFaceCss, htmlToPdf } from './pdf.js';
+import { parcelWeightGrams } from './parcelWeight.js';
 import { getSetting } from './settingsService.js';
 
 /** Storefront page the label's QR code opens. ASSUMPTION: /track/<orderNumber>; change here if yours differs. */
 const trackUrl = (order) => `${env.storefrontUrl}/track/${encodeURIComponent(order.orderNumber ?? order.numericId)}`;
 
 const labelDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric' });
-
-/** Parcel weight in grams: sum of (product weight x quantity), else the stored weight_kg, clamped to 1-25,000 g. */
-function parcelWeightGrams(order, weights) {
-  let grams = (order.items ?? []).reduce((sum, i) => sum + (weights.get(String(i.product)) ?? 0) * Number(i.quantity), 0);
-  if (grams <= 0) grams = Math.round(Number(order.weightKg || 1) * 1000);
-  return Math.max(1, Math.min(25000, grams));
-}
 
 const css = (big) => `
   ${fontFaceCss()}

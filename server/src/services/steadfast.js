@@ -10,7 +10,7 @@ import { getSetting } from './settingsService.js';
  * Phase 1 covers the request wrapper and the customer history check; booking, returns,
  * payouts and pickup requests are added to this file in Phase 2.
  */
-const BASE_URL = 'https://portal.packzy.com/api/v1';
+export const BASE_URL = 'https://portal.packzy.com/api/v1';
 const SCORE_TTL_MS = 6 * 3600_000;
 const PAUSE_KEY = 'steadfast_history_check_paused';
 const PAUSE_MS = 60 * 60_000;
@@ -27,7 +27,7 @@ export async function isConfigured() {
   return Boolean((await getSetting('steadfast_api_key')) && (await getSetting('steadfast_secret_key')));
 }
 
-async function authHeaders() {
+export async function authHeaders() {
   return {
     'Api-Key': String((await getSetting('steadfast_api_key')) ?? ''),
     'Secret-Key': String((await getSetting('steadfast_secret_key')) ?? ''),
@@ -36,7 +36,7 @@ async function authHeaders() {
   };
 }
 
-async function assertConfigured() {
+export async function assertConfigured() {
   if (!(await isConfigured())) throw new SteadfastError('Steadfast is not configured yet. Add your API credentials in Settings.');
 }
 
