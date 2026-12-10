@@ -2,4 +2,5 @@
 export const JOBS = {
   CONVERSION_DELIVER: 'conversion.deliver',
   STEADFAST_HISTORY_CHECK: 'steadfast.history-check',
+  VISITORS_PRUNE: 'visitors.prune',
 };

@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "seed": "node src/seeds/seed.js",
     "permissions:sync": "node src/seeds/sync-permissions.js",
-    "permissions:audit": "node src/seeds/audit-permissions.js"
+    "permissions:audit": "node src/seeds/audit-permissions.js",
+    "traffic:backfill": "node src/seeds/backfill-traffic-source.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

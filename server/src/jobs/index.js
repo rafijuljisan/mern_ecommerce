@@ -2,7 +2,8 @@ import { JOBS } from '../config/jobs.js';
 import { deliverConversion } from '../services/conversions.js';
 import { registerHandler } from '../services/jobQueue.js';
 import { runHistoryCheck } from '../services/steadfast.js';
-// import { schedule } from '../services/scheduler.js';
+import { schedule } from '../services/scheduler.js';
+import { pruneVisitorData } from '../services/visitorTracker.js';
 
 /**
  * Every background job and scheduled task of the app lives here.
@@ -18,4 +19,8 @@ import { runHistoryCheck } from '../services/steadfast.js';
 export function registerJobs() {
   registerHandler(JOBS.CONVERSION_DELIVER, ({ rowId }) => deliverConversion(rowId));
   registerHandler(JOBS.STEADFAST_HISTORY_CHECK, ({ orderId }) => runHistoryCheck(orderId));
+
+  // visitors:prune, every day at 03:30 Dhaka time (keeps 180 days of page views; sessions are kept).
+  registerHandler(JOBS.VISITORS_PRUNE, ({ days } = {}) => pruneVisitorData({ days }));
+  schedule({ name: JOBS.VISITORS_PRUNE, dailyAt: '03:30' });
 }

@@ -24,6 +24,8 @@ import { adminRoutes as rolesAdmin } from '../modules/roles/roles.routes.js';
 import { adminRoutes as staffAdmin } from '../modules/staff/staff.routes.js';
 import { adminRoutes as notificationsAdmin } from '../modules/notifications/notifications.routes.js';
 import { adminRoutes as chatAdmin } from '../modules/chat/chat.routes.js';
+import { publicRoutes as visitorPublic } from '../modules/visitors/visitors.routes.js';
+import { adminRoutes as analyticsAdmin } from '../modules/analytics/analytics.routes.js';
 
 const router = Router();
 
@@ -46,6 +48,7 @@ router.use('/v1', v1Routes);
 router.use('/checkout', checkoutRoutes);
 router.use('/leads', leadsPublic);
 router.use('/track', trackingRoutes);
+router.use('/t', visitorPublic); // visitor beacons + search log: /api/t/pv, /api/t/ping, /api/t/search
 router.use('/account', accountRoutes);
 router.use('/webhooks', webhookRoutes);
 
@@ -68,6 +71,7 @@ admin.use('/roles', rolesAdmin);
 admin.use('/staff', staffAdmin);
 admin.use('/notifications', notificationsAdmin);
 admin.use('/chat', chatAdmin);
+admin.use('/analytics', analyticsAdmin);
 
 router.use('/admin', admin);
 
