@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, Trash2 } from 'lucide-react';
 import { iconForNotification, targetForNotification } from '@/config/notifications';
+import PushPrompt from '@/components/layout/PushPrompt';
 import { useNotifications } from '@/hooks/useNotifications';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { parseApiError } from '@/lib/errors';
 import { formatMoney, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -60,6 +62,7 @@ export default function NotificationBell() {
   const [actionError, setActionError] = useState('');
 
   const { unreadCount, items, isLoading, isError, refetch, markRead, markAllRead, clearAll } = useNotifications({ open });
+  const push = usePushNotifications();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -164,6 +167,8 @@ export default function NotificationBell() {
               )}
             </div>
           </div>
+
+          <PushPrompt push={push} />
 
           {actionError && <p className="border-b border-red-100 bg-red-50 px-4 py-2 text-xs text-red-700">{actionError}</p>}
 

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from './auth-context';
 import * as authApi from '@/api/auth';
 import { refreshSession, setSessionExpiredHandler, tokenStore } from '@/lib/api';
+import { unregisterPushToken } from '@/lib/webPush';
 
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
@@ -51,6 +52,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
+      await unregisterPushToken(); // never throws; must run while the access token is still valid
       await authApi.logout();
     } catch {
       // The cookie is cleared server-side on a best-effort basis; sign out locally regardless.
