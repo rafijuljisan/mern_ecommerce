@@ -28,6 +28,8 @@ import RolesPage from '@/pages/roles/RolesPage';
 import StaffPage from '@/pages/staff/StaffPage';
 import ChatPage from '@/pages/chat/ChatPage';
 import SetPasswordPage from '@/pages/auth/SetPasswordPage';
+import CustomersPage from '@/pages/customers/CustomersPage';
+import CustomerDetailPage from '@/pages/customers/CustomerDetailPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
@@ -49,6 +51,7 @@ const MIGRATED = new Set([
   '/shipping-zones',
   '/staff',
   '/roles',
+  '/customers',
   '/chat',
 ]);
 const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
@@ -198,6 +201,22 @@ export default function App() {
             element={
               <RequirePermission permission="roles.view">
                 <RolesPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="customers"
+            element={
+              <RequirePermission permission="customers.view">
+                <CustomersPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="customers/:id"
+            element={
+              <RequirePermission permission="customers.view">
+                <CustomerDetailPage />
               </RequirePermission>
             }
           />

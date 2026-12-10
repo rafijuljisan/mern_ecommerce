@@ -1,23 +1,15 @@
-import { Address } from '../../models/Address.js';
-import { ApiToken } from '../../models/ApiToken.js';
-import { ChatParticipant } from '../../models/ChatParticipant.js';
-import { DeviceToken } from '../../models/DeviceToken.js';
-import { Notification } from '../../models/Notification.js';
-import { Order } from '../../models/Order.js';
 import { PasswordToken } from '../../models/PasswordToken.js';
 import { Role } from '../../models/Role.js';
 import { User } from '../../models/User.js';
-import { Wishlist } from '../../models/Wishlist.js';
+import { deleteUserAccount } from '../../services/accountDeletion.js';
 import { logActivity } from '../../services/activityLog.js';
 import { deleteImage } from '../../services/imageService.js';
 import { isMailEnabled } from '../../services/mailer.js';
 import { emailPasswordLink, issuePasswordLink } from '../../services/passwordLinks.js';
+import { STAFF_FILTER } from '../../utils/accountFilters.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { escapeRegex } from '../../utils/escapeRegex.js';
 import { buildMeta } from '../../utils/pagination.js';
-
-/** Staff = a super admin, or anyone with a role or direct permissions (they can all enter the panel). */
-const STAFF_FILTER = { $or: [{ isAdmin: true }, { role: { $ne: null } }, { 'permissions.0': { $exists: true } }] };
 
 const fieldError = (field, message) => new ApiError(422, message, [{ field, message }]);
 
@@ -281,31 +273,10 @@ export async function deleteStaffAccount(id, actor) {
   assertNotSelf(actor, user, 'You cannot delete your own account');
   assertEditable(actor, user);
 
-  if (await Order.exists({ user: user._id })) {
-    throw ApiError.conflict(`${user.name} has orders and cannot be deleted. Use "Remove access" instead.`);
-  }
+  const snapshot = await deleteUserAccount(user, {
+    ordersMessage: `${user.name} has orders and cannot be deleted. Use "Remove access" instead.`,
+  });
 
-  const snapshot = { name: user.name, email: user.email, avatar: user.avatar ?? null };
-  await user.deleteOne();
-
-  // Personal data goes with the account. History (order notes, status history, chat messages,
-  // activity log) keeps its entries: those references are nullable and store the name.
-  const owned = { user: user._id };
-  const results = await Promise.allSettled([
-    ApiToken.deleteMany(owned),
-    DeviceToken.deleteMany(owned),
-    Address.deleteMany(owned),
-    Wishlist.deleteMany(owned),
-    ChatParticipant.deleteMany(owned),
-    PasswordToken.deleteMany(owned),
-    Notification.deleteMany({ notifiable: user._id }),
-  ]);
-
-  for (const result of results) {
-    if (result.status === 'rejected') console.warn('Staff account cleanup step failed:', result.reason?.message);
-  }
-
-  await deleteImage(snapshot.avatar);
   await audit('account_deleted', user, 'Permanently deleted a staff account', {
     old: { name: snapshot.name, email: snapshot.email },
   });

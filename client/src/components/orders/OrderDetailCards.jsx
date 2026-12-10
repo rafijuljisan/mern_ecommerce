@@ -1,4 +1,6 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { PaymentBadge } from '@/components/orders/OrderBadges';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { methodName, channelName } from '@/config/orders';
@@ -89,9 +91,21 @@ export function ItemsCard({ order }) {
 /* ------------------------------------------ customer ------------------------------------------ */
 
 export function CustomerCard({ order }) {
+  const { can } = useAuth();
+  const profileLink =
+    order.userId && can('customers.view') ? (
+      <Link
+        to={`/customers/${order.userId}`}
+        className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 transition hover:text-primary-700"
+      >
+        <UserRound className="size-3.5" aria-hidden="true" />
+        View profile
+      </Link>
+    ) : null;
+
   return (
     <Card>
-      <CardHeader title="Customer" />
+      <CardHeader title="Customer" action={profileLink} />
       <List>
         <Row label="Name">{order.customerName}</Row>
         <Row label="Phone">

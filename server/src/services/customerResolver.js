@@ -4,6 +4,10 @@ import { User } from '../models/User.js';
 
 const PLACEHOLDER_DOMAIN = '@guest.local';
 const isPlaceholder = (email) => String(email ?? '').endsWith(PLACEHOLDER_DOMAIN);
+
+/** Checkout-created accounts without a real email get a placeholder like guest_017…@guest.local. */
+export const GUEST_EMAIL_DOMAIN = PLACEHOLDER_DOMAIN;
+export const isGuestEmail = isPlaceholder;
 const rand = (bytes) => crypto.randomBytes(bytes).toString('hex');
 
 /** "rahim@gmail.com" -> "r****@gmail.com" */
