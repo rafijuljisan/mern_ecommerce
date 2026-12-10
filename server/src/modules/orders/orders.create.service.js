@@ -14,7 +14,7 @@ import { resolveCustomer } from '../../services/customerResolver.js';
 import { evaluate as evaluateFraud } from '../../services/fraudGuard.js';
 import { imageUrls } from '../../services/imageService.js';
 import { markRecovered, TRAFFIC_FIELDS } from '../../services/incompleteOrders.js';
-import { forManual } from '../../services/trafficSource.js';
+import { forManual, MANUAL_SOURCES, sourceLabel } from '../../services/trafficSource.js';
 import { effectivePrice } from '../products/pricing.js';
 import { calculateShippingCharge } from '../shipping/shipping.calc.js';
 import { trackPurchase } from '../../services/analytics.js';
@@ -230,6 +230,7 @@ export async function orderFormOptions() {
     zones: zones.map((z) => ({ id: String(z._id), name: z.name, baseCharge: z.baseCharge, perKgCharge: z.perKgCharge, freeAbove: z.freeAbove ?? null })),
     defaultZoneId: zones[0] ? String(zones[0]._id) : null,
     paymentMethods: PAYMENT_METHODS.map((key) => ({ key, label: PAYMENT_LABELS[key] })),
+    trafficSources: MANUAL_SOURCES.map((value) => ({ value, label: sourceLabel(value) })),
   };
 }
 

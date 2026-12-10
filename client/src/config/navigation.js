@@ -1,11 +1,11 @@
 import {
   ClipboardCheck,
   Landmark,
+  PhoneMissed,
   LayoutDashboard,
   Megaphone,
   MessagesSquare,
   Package,
-  PhoneMissed,
   Settings,
   ShoppingCart,
   Tags,
@@ -24,6 +24,7 @@ export const NAV = [
   { type: 'link', to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, can: 'dashboard.view' },
   { type: 'link', to: '/orders', label: 'Orders', icon: ShoppingCart, can: 'orders.view' },
   { type: 'link', to: '/order-confirmations', label: 'Order Confirmations', icon: ClipboardCheck, can: 'orders.confirmations' },
+  { type: 'link', to: '/incomplete-orders', label: 'Incomplete Orders', icon: PhoneMissed, can: 'orders.view' },
   { type: 'link', to: '/incomplete-orders', label: 'Incomplete Orders', icon: PhoneMissed, can: 'orders.view' },
   { type: 'link', to: '/products', label: 'Products', icon: Package, can: 'products.view' },
   { type: 'link', to: '/customers', label: 'Customers', icon: Users, can: 'customers.view' },
@@ -116,6 +117,7 @@ export const NAV = [
 /** Pages reachable from the dashboard shortcuts that are not in the sidebar. */
 const EXTRA_ROUTES = [
   { to: '/products/new', label: 'Add Product', can: 'products.create' },
+  { to: '/orders/new', label: 'Create Order', can: 'orders.edit' },
   { to: '/analytics', label: 'Analytics', can: 'dashboard.view' },
 ];
 

@@ -17,11 +17,12 @@ import ProductsPage from '@/pages/products/ProductsPage';
 import ProductFormPage from '@/pages/products/ProductFormPage';
 import ActivityLogPage from '@/pages/ActivityLogPage';
 import FraudListsPage from '@/pages/FraudListsPage';
+import IncompleteOrdersPage from '@/pages/orders/IncompleteOrdersPage';
+import OrderCreatePage from '@/pages/orders/OrderCreatePage';
 import CategoriesPage from '@/pages/categories/CategoriesPage';
 import CouponsPage from '@/pages/coupons/CouponsPage';
 import BannersPage from '@/pages/banners/BannersPage';
 import ShippingZonesPage from '@/pages/shipping/ShippingZonesPage';
-import IncompleteOrdersPage from '@/pages/orders/IncompleteOrdersPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
@@ -34,11 +35,12 @@ const MIGRATED = new Set([
   '/products/new',
   '/activity-log',
   '/fraud-lists',
+  '/orders/new',
+  '/incomplete-orders',
   '/categories',
   '/coupons',
   '/banners',
   '/shipping-zones',
-  '/incomplete-orders',
 ]);
 const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
 
@@ -77,6 +79,22 @@ export default function App() {
             element={
               <RequirePermission permission="orders.view">
                 <OrdersPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="orders/new"
+            element={
+              <RequirePermission permission="orders.edit">
+                <OrderCreatePage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="incomplete-orders"
+            element={
+              <RequirePermission permission="orders.view">
+                <IncompleteOrdersPage />
               </RequirePermission>
             }
           />
@@ -151,15 +169,6 @@ export default function App() {
             element={
               <RequirePermission permission="shipping-zone.view">
                 <ShippingZonesPage />
-              </RequirePermission>
-            }
-          />
-
-          <Route
-            path="incomplete-orders"
-            element={
-              <RequirePermission permission="orders.view">
-                <IncompleteOrdersPage />
               </RequirePermission>
             }
           />

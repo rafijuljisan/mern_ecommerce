@@ -4,6 +4,7 @@ import { RefreshCw, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { ORDER_LIST_KEY, ORDER_STATS_KEY, fetchOrderStats, fetchOrders } from '@/api/orders';
 import OrderStatusTabs from '@/components/orders/OrderStatusTabs';
 import BulkActionBar from '@/components/orders/BulkActionBar';
+import CreateOrderButton from '@/components/orders/CreateOrderButton';
 import ExportButton from '@/components/orders/ExportButton';
 import PickupButton from '@/components/orders/PickupButton';
 import OrdersFilters, { FilterChips } from '@/components/orders/OrdersFilters';
@@ -124,6 +125,7 @@ export default function OrdersPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <CreateOrderButton />
           <PickupButton />
           <ExportButton params={apiParams} />
           <Button variant="secondary" size="sm" onClick={refresh} disabled={refreshing} aria-label="Refresh orders">

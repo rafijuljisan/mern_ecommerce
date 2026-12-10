@@ -14,6 +14,7 @@ import {
   SourceCard,
 } from '@/components/orders/OrderDetailCards';
 import CourierActions from '@/components/orders/CourierActions';
+import CreateOrderButton from '@/components/orders/CreateOrderButton';
 import DocumentButtons from '@/components/orders/DocumentButtons';
 import FraudActions from '@/components/orders/FraudActions';
 import IpLocationCard from '@/components/orders/IpLocationCard';
@@ -129,6 +130,7 @@ export default function OrderDetailPage() {
           </Button>
 
           <DocumentButtons order={order} />
+          <CreateOrderButton reorderFrom={order.id} />
 
           {can('orders.edit') && (
             <Button onClick={() => setStatusOpen(true)}>

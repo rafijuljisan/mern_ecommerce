@@ -26,7 +26,7 @@ export async function fetchSteadfastLocations() {
 /* ------------------------------ files (PDF / CSV) ------------------------------ */
 
 /** Error bodies of blob requests arrive as a Blob: turn them back into JSON so parseApiError works. */
-async function blobRequest(config) {
+export async function blobRequest(config) {
   try {
     return await api({ ...config, responseType: 'blob' });
   } catch (error) {
@@ -42,7 +42,7 @@ async function blobRequest(config) {
   }
 }
 
-function saveBlob(blob, filename) {
+export function saveBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
