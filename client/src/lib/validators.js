@@ -1,5 +1,5 @@
 // Same rules as server/src/modules/auth/auth.schema.js
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BD_PHONE_RE = /^(?:\+?88)?01[3-9]\d{8}$/;
 
 export function validateLogin({ email, password }) {

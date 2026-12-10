@@ -23,6 +23,9 @@ import CategoriesPage from '@/pages/categories/CategoriesPage';
 import CouponsPage from '@/pages/coupons/CouponsPage';
 import BannersPage from '@/pages/banners/BannersPage';
 import ShippingZonesPage from '@/pages/shipping/ShippingZonesPage';
+import RolesPage from '@/pages/roles/RolesPage';
+import StaffPage from '@/pages/staff/StaffPage';
+import SetPasswordPage from '@/pages/auth/SetPasswordPage';
 
 // Every sidebar page that is not migrated yet gets a permission-guarded placeholder.
 // Replace an entry by adding a real <Route> for the same path above the placeholders.
@@ -41,6 +44,8 @@ const MIGRATED = new Set([
   '/coupons',
   '/banners',
   '/shipping-zones',
+  '/staff',
+  '/roles',
 ]);
 const placeholders = ALL_ROUTES.filter((route) => !MIGRATED.has(route.to));
 
@@ -51,6 +56,9 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Route>
+
+      {/* One-time password links work whether or not someone is signed in. */}
+      <Route path="/set-password/:token" element={<SetPasswordPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
@@ -169,6 +177,23 @@ export default function App() {
             element={
               <RequirePermission permission="shipping-zone.view">
                 <ShippingZonesPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="staff"
+            element={
+              <RequirePermission permission="settings.view">
+                <StaffPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="roles"
+            element={
+              <RequirePermission permission="roles.view">
+                <RolesPage />
               </RequirePermission>
             }
           />

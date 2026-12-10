@@ -1,6 +1,7 @@
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { REFRESH_COOKIE, clearRefreshCookie, setRefreshCookie } from '../../utils/tokens.js';
 import * as authService from './auth.service.js';
+import { completePasswordLink, inspectPasswordLink } from '../../services/passwordLinks.js';
 
 export const register = asyncHandler(async (req, res) => {
   const { user, accessToken, refreshToken } = await authService.register(req.body);
@@ -33,4 +34,16 @@ export const logoutAll = asyncHandler(async (req, res) => {
 
 export const me = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: authService.toPublicUser(req.user) } });
+});
+
+/** Public: who a one-time password link belongs to (shown on the Set password page). */
+export const passwordSetupInfo = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await inspectPasswordLink(req.params.token) });
+});
+
+/** Public: sets the password from a one-time link. Every existing session is signed out. */
+export const passwordSetup = asyncHandler(async (req, res) => {
+  const { email } = await completePasswordLink(req.body.token, req.body.password);
+  clearRefreshCookie(res);
+  res.json({ success: true, message: 'Your password has been saved. You can sign in now.', data: { email } });
 });

@@ -60,3 +60,6 @@ export const PERMISSION_GROUPS = { ...expand(PERMISSION_MODULES), ...expand(FINA
 export const ALL_PERMISSIONS = Object.values(PERMISSION_GROUPS).flat();
 
 export const SUPER_ADMIN_ROLE_SLUG = 'super-admin';
+
+/** Built-in roles: their names cannot change and they cannot be deleted (Laravel Role::isSystem()). */
+export const SYSTEM_ROLE_SLUGS = ['super-admin', 'manager', 'staff'];

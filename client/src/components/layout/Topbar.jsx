@@ -1,5 +1,6 @@
 import { ExternalLink, Menu } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import NotificationBell from '@/components/layout/NotificationBell';
 import UserMenu from '@/components/layout/UserMenu';
 import { STOREFRONT_URL } from '@/config/app';
 import { getPageTitle } from '@/config/navigation';
@@ -31,6 +32,7 @@ export default function Topbar({ onMenuClick }) {
           <span className="hidden sm:inline">View store</span>
         </a>
 
+        <NotificationBell />
         <UserMenu />
       </div>
     </header>

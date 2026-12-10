@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { activityLogPlugin } from './plugins/activityLog.js';
 
 const roleSchema = new mongoose.Schema(
   {
@@ -10,5 +11,8 @@ const roleSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Laravel logged name/slug only; permission changes are security-relevant, so they are logged too.
+roleSchema.plugin(activityLogPlugin, { logName: 'role', logOnly: ['name', 'slug', 'description', 'permissions'] });
 
 export const Role = mongoose.model('Role', roleSchema);

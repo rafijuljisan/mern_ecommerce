@@ -20,6 +20,9 @@ import { adminRoutes as dashboardAdmin } from '../modules/dashboard/dashboard.ro
 import { adminRoutes as activityAdmin } from '../modules/activity/activity.routes.js';
 import { activityContext } from '../middleware/activityContext.js';
 import { adminRoutes as fraudAdmin } from '../modules/fraud/fraud.routes.js';
+import { adminRoutes as rolesAdmin } from '../modules/roles/roles.routes.js';
+import { adminRoutes as staffAdmin } from '../modules/staff/staff.routes.js';
+import { adminRoutes as notificationsAdmin } from '../modules/notifications/notifications.routes.js';
 
 const router = Router();
 
@@ -60,6 +63,9 @@ admin.use('/uploads', uploadRoutes);
 admin.use('/dashboard', dashboardAdmin);
 admin.use('/activity-logs', activityAdmin);
 admin.use('/fraud-lists', fraudAdmin);
+admin.use('/roles', rolesAdmin);
+admin.use('/staff', staffAdmin);
+admin.use('/notifications', notificationsAdmin);
 
 router.use('/admin', admin);
 

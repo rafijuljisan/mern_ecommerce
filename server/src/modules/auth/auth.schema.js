@@ -21,3 +21,16 @@ export const loginSchema = {
     password: z.string().min(1, 'Password is required'),
   }),
 };
+
+const linkToken = z.string().trim().min(20, 'Invalid link').max(200, 'Invalid link');
+
+export const passwordTokenParams = {
+  params: z.object({ token: linkToken }),
+};
+
+export const passwordSetupSchema = {
+  body: z.object({
+    token: linkToken,
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128, 'Password is too long'),
+  }),
+};

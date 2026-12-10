@@ -35,6 +35,20 @@ const schema = z.object({
     .transform((value) => value === 'true'),
   QUEUE_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(3),
   QUEUE_POLL_MS: z.coerce.number().int().min(250).default(2000),
+  // Admin panel origin, used to build one-time password links (/set-password/:token).
+  ADMIN_URL: z.string().url().default('http://localhost:5173'),
+  PASSWORD_LINK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  // Optional SMTP. Leave SMTP_HOST empty to turn email off (links are still shown to the admin).
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  MAIL_FROM_ADDRESS: z.string().default(''),
+  MAIL_FROM_NAME: z.string().default('LikeyShop'),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -55,4 +69,6 @@ export const env = {
   clientUrls: data.CLIENT_URLS.split(',').map((u) => u.trim()).filter(Boolean),
   assetBaseUrl: data.ASSET_BASE_URL.replace(/\/+$/, ''),
   storefrontUrl: data.STOREFRONT_URL.replace(/\/+$/, ''),
+  adminUrl: data.ADMIN_URL.replace(/\/+$/, ''),
+  mailEnabled: Boolean(data.SMTP_HOST && data.MAIL_FROM_ADDRESS),
 };

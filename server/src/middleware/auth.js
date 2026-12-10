@@ -56,6 +56,14 @@ export const requireFinanceAccess = (req, _res, next) => {
   next();
 };
 
+/** Super admins only (Laravel's authorizeSuperAdmin() on the Staff screen). */
+export const requireSuperAdmin = (req, _res, next) => {
+  if (!req.user) return next(ApiError.unauthorized());
+  if (!req.user.isSuperAdmin()) return next(ApiError.forbidden('Only super admins can do this.'));
+  next();
+};
+requireSuperAdmin.isSuperAdminGuard = true;
+
 /** Equivalent of Laravel's `can:xxx` middleware. Passes if the user has ANY of the permissions. */
 const KNOWN_PERMISSIONS = new Set(ALL_PERMISSIONS);
 

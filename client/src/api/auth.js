@@ -26,3 +26,14 @@ export async function logoutAll() {
     tokenStore.set(null);
   }
 }
+
+/** Who a one-time password link belongs to. Rejects when the link is invalid or expired. */
+export async function fetchPasswordSetup(token) {
+  const { data } = await api.get(`/auth/password-setup/${encodeURIComponent(token)}`);
+  return data.data; // { name, email, purpose, expiresAt }
+}
+
+export async function completePasswordSetup({ token, password }) {
+  const { data } = await api.post('/auth/password-setup', { token, password });
+  return data;
+}
