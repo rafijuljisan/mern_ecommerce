@@ -308,7 +308,7 @@ export async function deliverConversion(rowId) {
 }
 
 /** Background delivery: the caller (an admin tapping "Confirm Purchase") never waits for Meta. */
-function scheduleDelivery(rowId) {
+export function scheduleDelivery(rowId) {
   // maxAttempts is a safety net only: deliverOnce() already stops after MAX_ATTEMPTS.
   enqueue(JOBS.CONVERSION_DELIVER, { rowId: String(rowId) }, { maxAttempts: MAX_ATTEMPTS + 2 }).catch((err) => {
     console.error('Could not queue conversion delivery:', String(rowId), err.message);

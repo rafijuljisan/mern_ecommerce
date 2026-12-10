@@ -17,6 +17,7 @@ import ProductsPage from '@/pages/products/ProductsPage';
 import ProductFormPage from '@/pages/products/ProductFormPage';
 import ActivityLogPage from '@/pages/ActivityLogPage';
 import FraudListsPage from '@/pages/FraudListsPage';
+import ConversionEventsPage from '@/pages/ConversionEventsPage';
 import IncompleteOrdersPage from '@/pages/orders/IncompleteOrdersPage';
 import OrderCreatePage from '@/pages/orders/OrderCreatePage';
 import CategoriesPage from '@/pages/categories/CategoriesPage';
@@ -39,6 +40,7 @@ const MIGRATED = new Set([
   '/products/new',
   '/activity-log',
   '/fraud-lists',
+  '/facebook-events',
   '/orders/new',
   '/incomplete-orders',
   '/categories',
@@ -223,6 +225,15 @@ export default function App() {
             element={
               <RequirePermission permission="chat.view">
                 <ChatPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="facebook-events"
+            element={
+              <RequirePermission permission="dashboard.view">
+                <ConversionEventsPage />
               </RequirePermission>
             }
           />

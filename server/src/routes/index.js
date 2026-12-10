@@ -23,6 +23,7 @@ import { adminRoutes as fraudAdmin } from '../modules/fraud/fraud.routes.js';
 import { adminRoutes as rolesAdmin } from '../modules/roles/roles.routes.js';
 import { adminRoutes as staffAdmin } from '../modules/staff/staff.routes.js';
 import { adminRoutes as notificationsAdmin } from '../modules/notifications/notifications.routes.js';
+import { adminRoutes as conversionsAdmin } from '../modules/conversions/conversions.routes.js';
 import { adminRoutes as chatAdmin } from '../modules/chat/chat.routes.js';
 import { publicRoutes as visitorPublic } from '../modules/visitors/visitors.routes.js';
 import { adminRoutes as analyticsAdmin } from '../modules/analytics/analytics.routes.js';
@@ -70,6 +71,7 @@ admin.use('/fraud-lists', fraudAdmin);
 admin.use('/roles', rolesAdmin);
 admin.use('/staff', staffAdmin);
 admin.use('/notifications', notificationsAdmin);
+admin.use('/conversion-events', conversionsAdmin);
 admin.use('/chat', chatAdmin);
 admin.use('/analytics', analyticsAdmin);
 
