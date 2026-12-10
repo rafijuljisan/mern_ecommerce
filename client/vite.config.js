@@ -23,6 +23,12 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000',
           changeOrigin: true,
         },
+        // Live chat (Socket.IO): needs the WebSocket upgrade forwarded.
+        '/socket.io': {
+          target: env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000',
+          changeOrigin: true,
+          ws: true,
+        },
       },
     },
   };

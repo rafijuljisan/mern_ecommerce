@@ -8,12 +8,9 @@ import { nextId } from '../../utils/sequence.js';
 export function numericIdPlugin(schema) {
   schema.add({ numericId: { type: Number, index: { unique: true, sparse: true } } });
 
-  schema.pre('validate', async function assignNumericId(next) {
-    try {
-      if (this.isNew && this.numericId == null) this.numericId = await nextId(this.constructor.modelName);
-      next();
-    } catch (err) {
-      next(err);
+  schema.pre('validate', async function assignNumericId() {
+    if (this.isNew && this.numericId == null) {
+      this.numericId = await nextId(this.constructor.modelName);
     }
   });
 }

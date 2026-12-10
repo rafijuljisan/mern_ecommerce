@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
+import ChatUnreadBadge from '@/components/chat/ChatUnreadBadge';
 import { getVisibleNav } from '@/config/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { initialsOf, roleLabel } from '@/lib/user';
@@ -22,6 +23,7 @@ function NavItem({ item }) {
         <>
           {Icon && <Icon className={cn('size-[18px] shrink-0', isActive ? 'text-primary-600' : 'text-slate-400')} aria-hidden="true" />}
           <span className="truncate">{item.label}</span>
+          {item.to === '/chat' && <ChatUnreadBadge />}
         </>
       )}
     </NavLink>

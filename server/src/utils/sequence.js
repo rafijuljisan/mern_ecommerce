@@ -2,7 +2,7 @@ import { Counter } from '../models/Counter.js';
 
 /** Reserves `count` consecutive integers and returns the first one. Gaps are fine, duplicates are impossible. */
 export async function nextIds(name, count = 1) {
-  const doc = await Counter.findOneAndUpdate({ _id: name }, { $inc: { seq: count } }, { upsert: true, new: true, setDefaultsOnInsert: true });
+  const doc = await Counter.findOneAndUpdate({ _id: name }, { $inc: { seq: count } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
   return doc.seq - count + 1;
 }
 

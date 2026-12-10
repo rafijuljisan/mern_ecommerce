@@ -10,7 +10,7 @@ function extractBearer(req) {
   return scheme === 'Bearer' && token ? token : null;
 }
 
-async function resolveUser(token) {
+export async function resolveUser(token) {
   const payload = verifyAccessToken(token);
   const user = await User.findById(payload.sub).populate('role', 'name slug permissions');
 

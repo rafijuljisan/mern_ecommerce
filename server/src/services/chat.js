@@ -12,6 +12,7 @@ import { limitText, ucfirst } from '../utils/text.js';
 import { deleteChatFiles, saveChatFile } from './chatStorage.js';
 import { charCount, clean, escapePattern, MAX_BODY, MAX_MENTIONS, mentionRegex, phpInt, plainText } from './chatText.js';
 import { chatMessageNotification, deliver } from './notifications.js';
+import { CHAT_EVENTS, emitToUsers } from './realtime.js';
 
 /**
  * All team-chat business rules (port of ChatService.php for the mobile API). Messages, conversations and
@@ -115,12 +116,25 @@ export async function conversationsFor(me) {
   return { items, users };
 }
 
+/** Tells every member of a conversation (by its Mongo _id) that something changed in it. Never throws. */
+async function broadcast(conversationId, event, extra = {}) {
+  try {
+    const [conversation, members] = await Promise.all([
+      ChatConversation.findById(conversationId).select('numericId').lean(),
+      ChatParticipant.find({ conversation: conversationId }).select('user').lean(),
+    ]);
+    if (conversation) emitToUsers(members.map((member) => member.user), event, { conversationId: conversation.numericId, ...extra });
+  } catch (err) {
+    console.warn('Chat broadcast failed', event, err.message);
+  }
+}
+
 /** Counts the latest message (deleted ones included) as read for this user. */
 export async function markRead(conversation, me) {
   const latest = await ChatMessage.findOne({ conversation: conversation._id }).sort({ numericId: -1 }).select('numericId').lean();
   if (!latest) return;
 
-  await ChatParticipant.updateOne(
+  const result = await ChatParticipant.updateOne(
     {
       conversation: conversation._id,
       user: me._id,
@@ -128,6 +142,9 @@ export async function markRead(conversation, me) {
     },
     { $set: { lastReadMessageId: latest.numericId } }
   );
+
+  // Only a real change is announced, so "seen" updates live and refetches cannot loop.
+  if (result.modifiedCount > 0) await broadcast(conversation._id, CHAT_EVENTS.read);
 }
 
 /** One page of messages, oldest -> newest (deleted ones included as placeholders). */
@@ -275,7 +292,7 @@ export async function sendMessage(sender, { conversation, participants }, rawBod
       if (files.length) {
         await ChatAttachment.create(
           files.map((file, i) => ({ message: created._id, path: savedPaths[i], originalName: file.name, mime: file.mime, size: file.size })),
-          { session }
+          { session, ordered: true }
         );
       }
       await ChatConversation.updateOne({ _id: conversation._id }, { $set: { lastMessageAt: new Date() } }, { session });
@@ -293,6 +310,11 @@ export async function sendMessage(sender, { conversation, participants }, rawBod
 
   // Fire and forget: the sender never waits for push / bell delivery.
   notifyRecipients({ message, conversation, participants, sender, rows }).catch(() => {});
+  emitToUsers(
+    participants.map((p) => p.user),
+    CHAT_EVENTS.message,
+    { conversationId: conversation.numericId, messageId: message.numericId }
+  );
   return message;
 }
 
@@ -318,6 +340,7 @@ export async function editMessage(user, messageId, rawBody, mentions) {
   message.mentions = rows;
   await message.save();
 
+  broadcast(message.conversation, CHAT_EVENTS.messageUpdated, { messageId: message.numericId });
   return message.toObject();
 }
 
@@ -335,6 +358,7 @@ export async function deleteMessage(user, messageId) {
   });
 
   await deleteChatFiles(attachments.map((a) => a.path));
+  broadcast(message.conversation, CHAT_EVENTS.messageDeleted, { messageId: message.numericId });
 }
 
 /* ------------------------------- mention autocomplete ------------------------------- */

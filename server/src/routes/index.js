@@ -23,6 +23,7 @@ import { adminRoutes as fraudAdmin } from '../modules/fraud/fraud.routes.js';
 import { adminRoutes as rolesAdmin } from '../modules/roles/roles.routes.js';
 import { adminRoutes as staffAdmin } from '../modules/staff/staff.routes.js';
 import { adminRoutes as notificationsAdmin } from '../modules/notifications/notifications.routes.js';
+import { adminRoutes as chatAdmin } from '../modules/chat/chat.routes.js';
 
 const router = Router();
 
@@ -66,6 +67,7 @@ admin.use('/fraud-lists', fraudAdmin);
 admin.use('/roles', rolesAdmin);
 admin.use('/staff', staffAdmin);
 admin.use('/notifications', notificationsAdmin);
+admin.use('/chat', chatAdmin);
 
 router.use('/admin', admin);
 

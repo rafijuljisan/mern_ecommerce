@@ -1,9 +1,11 @@
+import http from 'node:http';
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { registerJobs } from './jobs/index.js';
 import { startWorker, stopWorker } from './services/jobQueue.js';
 import { startScheduler, stopScheduler } from './services/scheduler.js';
+import { initSocket } from './services/socket.js';
 
 await connectDB();
 
@@ -13,13 +15,17 @@ if (env.WORKER_ENABLED) {
   startScheduler();
 }
 
-const server = app.listen(env.PORT, () => {
+const server = http.createServer(app);
+const io = initSocket(server);
+
+server.listen(env.PORT, () => {
   console.log(`API running on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 async function shutdown(signal) {
   console.log(`${signal} received, shutting down...`);
-  server.close(async () => {
+  // Disconnects the sockets, then closes the HTTP server.
+  io.close(async () => {
     stopScheduler();
     await stopWorker();
     await disconnectDB();
