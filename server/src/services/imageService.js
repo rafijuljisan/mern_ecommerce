@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { env } from '../config/env.js';
 
 const SIZES = { thumb: 300, md: 800, lg: 1600 };
-const FOLDERS = ['products', 'categories', 'banners', 'editor', 'avatars', 'settings', 'misc'];
+const FOLDERS = ['products', 'categories', 'banners', 'editor', 'avatars', 'settings', 'reviews', 'misc'];
 const FILE_KEY = /^[a-z]+\/[a-f0-9]{32}$/;
 
 /**

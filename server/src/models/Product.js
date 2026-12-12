@@ -90,6 +90,12 @@ const productSchema = new Schema(
     images: { type: [imageSchema], default: [] },
     faqs: { type: [faqSchema], default: [] },
 
+    // Denormalised from the approved ProductReviews (kept by modules/reviews). Do not edit by hand.
+    rating: {
+      average: { type: Number, min: 0, max: 5, default: 0 },
+      count: { type: Number, min: 0, default: 0 },
+    },
+
     legacyId: { type: Number, index: true, sparse: true },
   },
   { timestamps: true }

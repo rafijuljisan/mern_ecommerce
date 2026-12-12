@@ -3,6 +3,7 @@ import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import ChatUnreadBadge from '@/components/chat/ChatUnreadBadge';
+import PendingReviewsBadge from '@/components/reviews/PendingReviewsBadge';
 import { getVisibleNav } from '@/config/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { initialsOf, roleLabel } from '@/lib/user';
@@ -67,12 +68,13 @@ function NavGroup({ group, pathname }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'block truncate rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
+                  'flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
                   isActive ? 'bg-primary-50 font-semibold text-primary-700' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
                 )
               }
             >
-              {item.label}
+              <span className="truncate">{item.label}</span>
+              {item.to === '/reviews' && <PendingReviewsBadge />}
             </NavLink>
           ))}
         </div>

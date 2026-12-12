@@ -5,6 +5,7 @@ import { DeviceToken } from '../models/DeviceToken.js';
 import { Notification } from '../models/Notification.js';
 import { Order } from '../models/Order.js';
 import { PasswordToken } from '../models/PasswordToken.js';
+import { ProductReview } from '../models/ProductReview.js';
 import { Wishlist } from '../models/Wishlist.js';
 import { ApiError } from '../utils/ApiError.js';
 import { deleteImage } from './imageService.js';
@@ -31,6 +32,8 @@ export async function deleteUserAccount(user, { ordersMessage } = {}) {
     ChatParticipant.deleteMany(owned),
     PasswordToken.deleteMany(owned),
     Notification.deleteMany({ notifiable: user._id }),
+    // Reviews stay on the product (they store the reviewer's name); only the link to the account goes.
+    ProductReview.updateMany(owned, { $set: { user: null } }),
   ]);
 
   for (const result of results) {

@@ -46,6 +46,7 @@ export function presentCard(p, now = new Date()) {
     isFeatured: Boolean(p.isFeatured),
     inStock: isInStock(p),
     hasVariants: (p.variants?.length ?? 0) > 0,
+    rating: { average: p.rating?.average ?? 0, count: p.rating?.count ?? 0 },
     image: primary?.urls ?? null,
     imageAlt: primary?.alt || p.name,
   };

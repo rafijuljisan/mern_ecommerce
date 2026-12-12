@@ -5,6 +5,7 @@ import { escapeRegex } from '../../utils/escapeRegex.js';
 import { buildMeta } from '../../utils/pagination.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { deleteImages } from '../../services/imageService.js';
+import { deleteReviewsForProducts } from '../reviews/reviews.service.js';
 import { descendantIds } from '../categories/categories.service.js';
 import { presentAdminFull, presentAdminRow, presentCard, presentDetail } from './presenter.js';
 
@@ -277,6 +278,7 @@ export async function deleteProduct(id) {
   if (!doc) throw ApiError.notFound('Product not found');
   await doc.deleteOne();
   await deleteImages(referencedFiles(doc));
+  await deleteReviewsForProducts([doc._id]);
 }
 
 export async function toggleField(id, field) {
@@ -307,5 +309,6 @@ export async function bulk({ action, ids }, user) {
   const docs = await Product.find(where).select('images variants.imageFile ogImage').lean();
   const result = await Product.deleteMany(where);
   await deleteImages(docs.flatMap(referencedFiles));
+  await deleteReviewsForProducts(docs.map((doc) => doc._id));
   return { affected: result.deletedCount };
 }

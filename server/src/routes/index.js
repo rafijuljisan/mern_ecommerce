@@ -3,6 +3,8 @@ import { authenticate, requireAdmin } from '../middleware/auth.js';
 import authRoutes from '../modules/auth/auth.routes.js';
 import { adminRoutes as categoryAdmin, publicRoutes as categoryPublic } from '../modules/categories/categories.routes.js';
 import { adminRoutes as productAdmin, publicRoutes as productPublic } from '../modules/products/products.routes.js';
+import { adminRoutes as reviewAdmin, publicRoutes as reviewPublic } from '../modules/reviews/reviews.routes.js';
+import { adminRoutes as faqLibraryAdmin } from '../modules/faqLibrary/faqLibrary.routes.js';
 import { adminRoutes as bannerAdmin, publicRoutes as bannerPublic } from '../modules/banners/banners.routes.js';
 import { adminRoutes as couponAdmin, publicRoutes as couponPublic } from '../modules/coupons/coupons.routes.js';
 import { adminRoutes as shippingAdmin, publicRoutes as shippingPublic } from '../modules/shipping/shipping.routes.js';
@@ -39,6 +41,7 @@ router.get('/health', (_req, res) => {
 router.use('/auth', authRoutes);
 router.use('/categories', categoryPublic);
 router.use('/products', productPublic);
+router.use('/products', reviewPublic); // /products/:slug/reviews
 router.use('/banners', bannerPublic);
 router.use('/coupons', couponPublic);
 router.use('/shipping-zones', shippingPublic);
@@ -59,6 +62,8 @@ const admin = Router();
 admin.use(authenticate, requireAdmin, activityContext);
 admin.use('/categories', categoryAdmin);
 admin.use('/products', productAdmin);
+admin.use('/reviews', reviewAdmin);
+admin.use('/faq-library', faqLibraryAdmin);
 admin.use('/banners', bannerAdmin);
 admin.use('/coupons', couponAdmin);
 admin.use('/shipping-zones', shippingAdmin);

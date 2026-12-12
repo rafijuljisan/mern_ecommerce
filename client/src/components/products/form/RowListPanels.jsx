@@ -1,6 +1,9 @@
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, BookOpen, Plus, Trash2 } from 'lucide-react';
+import FaqLibraryPicker from '@/components/faq/FaqLibraryPicker';
 import { TextArea, TextInput } from '@/components/ui/fields';
 import Panel from '@/components/ui/Panel';
+import Tag from '@/components/ui/Tag';
 import { moveItem, uid } from '@/lib/productModel';
 
 const SPEC_SUGGESTIONS = ['Brand', 'Origin', 'Weight', 'Material', 'Size', 'Colour', 'Shelf life', 'Ingredients'];
@@ -80,6 +83,19 @@ export function AttributesPanel({ form, errors, update }) {
 /** Question / answer rows shown on the product page. */
 export function FaqsPanel({ form, errors, update }) {
   const rows = form.faqs;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  // Library entries this product already has, so the picker can mark them as added.
+  const libraryIds = new Set(rows.map((row) => row.libraryId).filter(Boolean));
+
+  const importFromLibrary = (entries) =>
+    update((current) => {
+      const have = new Set(current.faqs.map((row) => row.libraryId).filter(Boolean));
+      const fresh = entries.filter((entry) => !have.has(entry.id));
+      return {
+        faqs: [...current.faqs, ...fresh.map((entry) => ({ _k: uid(), question: entry.question, answer: entry.answer, libraryId: entry.id }))],
+      };
+    });
 
   const patchRow = (key, patch) => update((current) => ({ faqs: current.faqs.map((row) => (row._k === key ? { ...row, ...patch } : row)) }));
 
@@ -88,7 +104,19 @@ export function FaqsPanel({ form, errors, update }) {
       title="FAQs"
       name="faqs"
       description="Answer common questions right on the product page."
-      action={<AddButton onClick={() => update((current) => ({ faqs: [...current.faqs, { _k: uid(), question: '', answer: '', libraryId: null }] }))}>Add FAQ</AddButton>}
+      action={
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+          >
+            <BookOpen className="size-3.5" aria-hidden="true" />
+            From library
+          </button>
+          <AddButton onClick={() => update((current) => ({ faqs: [...current.faqs, { _k: uid(), question: '', answer: '', libraryId: null }] }))}>Add FAQ</AddButton>
+        </div>
+      }
     >
       {rows.length === 0 ? (
         <p className="py-4 text-center text-sm text-slate-500">No FAQs yet.</p>
@@ -99,6 +127,12 @@ export function FaqsPanel({ form, errors, update }) {
               <div className="flex items-start gap-2">
                 <span className="mt-2 w-5 shrink-0 text-xs font-bold text-slate-400">{index + 1}.</span>
                 <div className="min-w-0 flex-1 space-y-2">
+                  {row.libraryId && (
+                    <Tag color="indigo" title="Copied from the FAQ library. Editing it here does not change the library.">
+                      <BookOpen className="size-3" aria-hidden="true" />
+                      From library
+                    </Tag>
+                  )}
                   <TextInput size="sm" aria-label={`Question ${index + 1}`} placeholder="Question" maxLength={255} value={row.question} error={errors[`faqs.${index}`]} onChange={(e) => patchRow(row._k, { question: e.target.value })} />
                   <TextArea rows={2} aria-label={`Answer ${index + 1}`} placeholder="Answer" maxLength={10000} value={row.answer} error={errors[`faqs.${index}`]} onChange={(e) => patchRow(row._k, { answer: e.target.value })} />
                   {errors[`faqs.${index}`] && <p className="text-xs font-medium text-red-600">{errors[`faqs.${index}`]}</p>}
@@ -115,6 +149,8 @@ export function FaqsPanel({ form, errors, update }) {
           ))}
         </ul>
       )}
+
+      {pickerOpen && <FaqLibraryPicker existingIds={libraryIds} onImport={importFromLibrary} onClose={() => setPickerOpen(false)} />}
     </Panel>
   );
 }
