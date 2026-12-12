@@ -103,7 +103,10 @@ export function usePushNotifications() {
       }
     } catch (error) {
       console.warn('Could not turn on desktop alerts:', error);
-      toastRef.current.error(parseApiError(error, 'Could not turn on desktop alerts.').message);
+      // Firebase and browser errors are not HTTP errors, so parseApiError would call them "cannot reach the server".
+      toastRef.current.error(
+        error?.response ? parseApiError(error, 'Could not turn on desktop alerts.').message : error?.message || 'Could not turn on desktop alerts.'
+      );
     } finally {
       setBusy(false);
     }

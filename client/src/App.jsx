@@ -18,6 +18,7 @@ import ProductFormPage from '@/pages/products/ProductFormPage';
 import ActivityLogPage from '@/pages/ActivityLogPage';
 import FraudListsPage from '@/pages/FraudListsPage';
 import ConversionEventsPage from '@/pages/ConversionEventsPage';
+import StockIncidentsPage from '@/pages/StockIncidentsPage';
 import IncompleteOrdersPage from '@/pages/orders/IncompleteOrdersPage';
 import OrderCreatePage from '@/pages/orders/OrderCreatePage';
 import CategoriesPage from '@/pages/categories/CategoriesPage';
@@ -46,6 +47,7 @@ const MIGRATED = new Set([
   '/activity-log',
   '/fraud-lists',
   '/facebook-events',
+  '/stock-incidents',
   '/orders/new',
   '/incomplete-orders',
   '/categories',
@@ -285,6 +287,15 @@ export default function App() {
             element={
               <RequirePermission permission="dashboard.view">
                 <AnalyticsPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="stock-incidents"
+            element={
+              <RequirePermission permission="stock-incidents.view">
+                <StockIncidentsPage />
               </RequirePermission>
             }
           />

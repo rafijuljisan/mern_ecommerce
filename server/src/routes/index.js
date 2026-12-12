@@ -30,6 +30,8 @@ import { adminRoutes as conversionsAdmin } from '../modules/conversions/conversi
 import { adminRoutes as chatAdmin } from '../modules/chat/chat.routes.js';
 import { publicRoutes as visitorPublic } from '../modules/visitors/visitors.routes.js';
 import { adminRoutes as analyticsAdmin } from '../modules/analytics/analytics.routes.js';
+import { adminRoutes as devicesAdmin } from '../modules/devices/devices.routes.js';
+import { adminRoutes as stockIncidentsAdmin } from '../modules/stockIncidents/stockIncidents.routes.js';
 
 const router = Router();
 
@@ -75,6 +77,8 @@ admin.use('/dashboard', dashboardAdmin);
 admin.use('/activity-logs', activityAdmin);
 admin.use('/fraud-lists', fraudAdmin);
 admin.use('/roles', rolesAdmin);
+admin.use('/device-tokens', devicesAdmin);
+admin.use('/stock-incidents', stockIncidentsAdmin);
 admin.use('/staff', staffAdmin);
 admin.use('/customers', customersAdmin);
 admin.use('/notifications', notificationsAdmin);
