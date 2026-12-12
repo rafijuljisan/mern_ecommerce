@@ -1,42 +1,39 @@
-import { Card } from '@/components/ui/Card';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { SkeletonChart, SkeletonList, SkeletonStat, SkeletonTable } from '@/components/ui/Skeleton';
 
-const Block = ({ className }) => <div className={`animate-pulse rounded-md bg-slate-200/70 ${className}`} />;
-
+/** Loading state that mirrors the real dashboard layout, so nothing jumps when data arrives. */
 export default function DashboardSkeleton() {
   return (
-    <div className="space-y-6" role="status" aria-label="Loading dashboard">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Card key={i} className="space-y-4 p-5">
-            <div className="flex items-center gap-2.5">
-              <Block className="size-9" />
-              <Block className="h-3 w-24" />
-            </div>
-            <Block className="h-7 w-32" />
-          </Card>
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((index) => (
+          <SkeletonStat key={`sales-${index}`} delay={index * 80} label="Loading sales" />
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Card key={i} className="flex items-center gap-4 p-5">
-            <Block className="size-11" />
-            <div className="space-y-2">
-              <Block className="h-3 w-20" />
-              <Block className="h-5 w-12" />
-            </div>
-          </Card>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((index) => (
+          <SkeletonStat key={`orders-${index}`} delay={index * 80 + 200} label="Loading orders" />
         ))}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Card className="p-5 xl:col-span-2">
-          <Block className="h-72 w-full" />
+        <Card className="xl:col-span-2">
+          <CardHeader title="This week" subtitle="Loading…" />
+          <div className="px-5 pb-5 pt-4">
+            <SkeletonChart height={250} label="Loading chart" />
+          </div>
         </Card>
-        <Card className="p-5">
-          <Block className="h-72 w-full" />
+
+        <Card>
+          <CardHeader title="Best sellers" subtitle="Loading…" />
+          <div className="px-5 pb-3">
+            <SkeletonList rows={5} avatar={false} label="Loading best sellers" />
+          </div>
         </Card>
       </div>
+
+      <SkeletonTable rows={6} columns={7} label="Loading recent orders" />
     </div>
   );
 }

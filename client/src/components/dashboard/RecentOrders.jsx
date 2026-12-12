@@ -1,78 +1,94 @@
-import { Eye } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Card } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import StatusPill from '@/components/ui/StatusPill';
-import { formatDateTime, formatMoney, methodLabel } from '@/lib/format';
+import { DataTable, EmptyState, Td, Th } from '@/components/ui/TableParts';
+import { useAuth } from '@/hooks/useAuth';
+import { formatDateTime, formatMoney, methodLabel, timeAgo } from '@/lib/format';
 
-const HEADERS = ['Order', 'Time', 'Customer', 'Method', 'Amount', 'Status', ''];
+export default function RecentOrders({ orders = [] }) {
+  const { can } = useAuth();
+  const canView = can('orders.view');
 
-export default function RecentOrders({ orders }) {
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-900">Recent orders</h2>
-        <Link to="/orders" className="rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-600 transition hover:text-primary-800">
-          View all
-        </Link>
-      </div>
+    <Card>
+      <CardHeader
+        title="Recent orders"
+        subtitle="The latest orders across all channels"
+        action={
+          canView && (
+            <Link
+              to="/orders"
+              className="rounded text-xs font-semibold text-primary-600 hover:text-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+            >
+              View all →
+            </Link>
+          )
+        }
+      />
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-left">
-          <thead className="bg-slate-50/70">
-            <tr>
-              {HEADERS.map((header, index) => (
-                <th
-                  key={header || `col-${index}`}
-                  scope="col"
-                  className="whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400"
-                >
-                  {header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-50">
-            {orders.length === 0 ? (
+      <CardBody>
+        {orders.length === 0 ? (
+          <div className="rounded-lg border border-slate-300">
+            <EmptyState icon={ShoppingCart} title="No orders yet" text="Orders will appear here as soon as customers check out." />
+          </div>
+        ) : (
+          <DataTable caption="Recent orders">
+            <thead>
               <tr>
-                <td colSpan={HEADERS.length} className="px-5 py-12 text-center text-sm font-medium text-slate-400">
-                  No recent orders.
-                </td>
+                <Th>Order</Th>
+                <Th>Customer</Th>
+                <Th align="center">Items</Th>
+                <Th>Payment</Th>
+                <Th align="right">Total</Th>
+                <Th>Status</Th>
+                <Th>Placed</Th>
               </tr>
-            ) : (
-              orders.map((order) => (
-                <tr key={order.id} className="transition-colors hover:bg-slate-50/60">
-                  <td className="px-5 py-3.5">
-                    <Link to={`/orders/${order.id}`} className="text-sm font-extrabold text-slate-900 transition hover:text-primary-600">
-                      #{order.orderNumber}
-                    </Link>
-                    <p className="mt-0.5 text-[11px] text-slate-400">{order.itemsCount} item(s)</p>
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-slate-500">{formatDateTime(order.createdAt)}</td>
-                  <td className="px-5 py-3.5">
-                    <p className="text-sm font-semibold text-slate-800">{order.customerName}</p>
-                    {order.customerEmail && <p className="text-[11px] text-slate-500">{order.customerEmail}</p>}
-                  </td>
-                  <td className="px-5 py-3.5 text-sm font-medium text-slate-700">{order.paymentMethod ? methodLabel(order.paymentMethod) : '—'}</td>
-                  <td className="whitespace-nowrap px-5 py-3.5 text-sm font-extrabold text-primary-600">{formatMoney(order.total)}</td>
-                  <td className="px-5 py-3.5">
-                    <StatusPill label={order.statusLabel} color={order.statusColor} />
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <Link
-                      to={`/orders/${order.id}`}
-                      aria-label={`View order ${order.orderNumber}`}
-                      className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-primary-50 hover:text-primary-600"
-                    >
-                      <Eye className="size-4" aria-hidden="true" />
-                    </Link>
-                  </td>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <Td className="whitespace-nowrap font-semibold">
+                    {canView ? (
+                      <Link
+                        to={`/orders/${order.id}`}
+                        className="rounded text-primary-700 hover:text-primary-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                      >
+                        {order.orderNumber}
+                      </Link>
+                    ) : (
+                      order.orderNumber
+                    )}
+                  </Td>
+
+                  <Td>
+                    <p className="max-w-[14rem] truncate font-medium text-slate-800">{order.customerName}</p>
+                    {order.customerEmail && <p className="max-w-[14rem] truncate text-xs text-slate-500">{order.customerEmail}</p>}
+                  </Td>
+
+                  <Td align="center" className="tabular-nums">
+                    {order.itemsCount}
+                  </Td>
+
+                  <Td className="whitespace-nowrap">{methodLabel(order.paymentMethod)}</Td>
+
+                  <Td numeric className="whitespace-nowrap font-semibold text-slate-900">
+                    {formatMoney(order.total)}
+                  </Td>
+
+                  <Td>
+                    <StatusPill label={order.statusLabel} color={order.statusColor} pulse={order.status === 'pending'} />
+                  </Td>
+
+                  <Td className="whitespace-nowrap text-xs text-slate-500">
+                    <span title={formatDateTime(order.createdAt)}>{timeAgo(order.createdAt) === 'now' ? 'Just now' : `${timeAgo(order.createdAt)} ago`}</span>
+                  </Td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </CardBody>
     </Card>
   );
 }

@@ -14,7 +14,7 @@ const focusRing =
 
 function topLevelClass(isActive, collapsed) {
   return cn(
-    'group relative flex items-center rounded-xl text-sm font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
+    'group relative flex items-center rounded-md text-sm font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
     focusRing,
     collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5',
     isActive
@@ -94,7 +94,7 @@ function NavGroup({ group, pathname, collapsed, onExpand }) {
         aria-expanded={expanded}
         title={collapsed ? group.label : undefined}
         className={cn(
-          'group flex w-full items-center rounded-xl text-left text-sm font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
+          'group flex w-full items-center rounded-md text-left text-sm font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
           focusRing,
           collapsed ? 'justify-center px-0 py-2.5' : 'justify-between px-3 py-2.5',
           active
@@ -144,7 +144,7 @@ function NavGroup({ group, pathname, collapsed, onExpand }) {
                   tabIndex={open ? 0 : -1}
                   className={({ isActive }) =>
                     cn(
-                      'group/child flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
+                      'group/child flex items-center justify-between gap-2 rounded-md px-3 py-2 text-[13px] font-medium transition-all duration-200 ease-out motion-reduce:transition-none',
                       focusRing,
                       isActive
                         ? 'bg-gradient-to-r from-primary-700 via-primary-600 to-primary-500 font-semibold text-white shadow-sm shadow-primary-600/25'
@@ -200,7 +200,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapse, 
           onClick={onClose}
           aria-label="Close menu"
           className={cn(
-            'rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden',
+            'rounded-md p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden',
             focusRing
           )}
         >
@@ -214,7 +214,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapse, 
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
-              'hidden rounded-xl p-2 text-slate-400 transition-all duration-200 hover:bg-primary-50 hover:text-primary-700 lg:inline-flex',
+              'hidden rounded-md p-2 text-slate-400 transition-all duration-200 hover:bg-primary-50 hover:text-primary-700 lg:inline-flex',
               focusRing
             )}
           >
@@ -257,7 +257,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapse, 
       <div className={cn('relative z-10 shrink-0 border-t border-slate-200/80', collapsed ? 'p-2' : 'p-3')}>
         <div
           className={cn(
-            'flex items-center rounded-xl bg-slate-50 ring-1 ring-slate-200/70 transition-colors duration-200 hover:bg-primary-50/60',
+            'flex items-center rounded-md bg-slate-50 ring-1 ring-slate-200/70 transition-colors duration-200 hover:bg-primary-50/60',
             collapsed ? 'justify-center p-1.5' : 'gap-3 p-2'
           )}
           title={collapsed ? user?.name : undefined}

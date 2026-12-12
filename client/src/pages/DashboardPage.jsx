@@ -21,6 +21,33 @@ import { parseApiError } from '@/lib/errors';
 import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-1';
+
+const primaryLink = cn(
+  'inline-flex h-8 items-center gap-1.5 rounded-md bg-gradient-to-r from-primary-700 via-primary-600 to-primary-500 px-2.5 text-[13px] font-semibold text-white',
+  'shadow-sm shadow-primary-600/30 transition-[box-shadow,filter] duration-150 hover:shadow-md hover:shadow-primary-600/40 hover:brightness-110 active:brightness-95',
+  focusRing
+);
+
+const outlineLink = cn(
+  'inline-flex h-8 items-center gap-1.5 rounded-md border border-primary-600 bg-white px-2.5 text-[13px] font-semibold text-primary-700',
+  'transition-colors duration-150 hover:border-primary-700 hover:bg-primary-50 hover:text-primary-800 active:bg-primary-100',
+  focusRing
+);
+
+function LiveBadge({ fetching, updatedAt }) {
+  return (
+    <span className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600">
+      <span className="relative flex size-2" aria-hidden="true">
+        {!fetching && <span className="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-70 motion-safe:animate-ping" />}
+        <span className={cn('relative inline-flex size-2 rounded-full', fetching ? 'bg-amber-500' : 'bg-emerald-500')} />
+      </span>
+      {fetching ? 'Syncing…' : `Live · ${formatTime(updatedAt)}`}
+    </span>
+  );
+}
+
 export default function DashboardPage() {
   usePageTitle('Dashboard');
 
@@ -36,42 +63,44 @@ export default function DashboardPage() {
   const hasStats = Boolean(data && (data.sales || data.orders || data.products || data.customers || can('dashboard.visitors')));
   const firstName = user?.name?.split(' ')[0] ?? '';
 
+  const dateLabel = data?.today
+    ? new Date(`${data.today}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+    : null;
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Welcome back{firstName ? `, ${firstName}` : ''}. Here is what&apos;s happening with your store today.
-          </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span
+            className="mt-1 hidden h-10 w-1 shrink-0 rounded-full bg-gradient-to-b from-primary-400 to-primary-700 sm:block"
+            aria-hidden="true"
+          />
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Welcome back{firstName ? `, ${firstName}` : ''}.{dateLabel ? ` Here’s your store overview for ${dateLabel}.` : ' Here’s your store overview.'}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {data && (
-            <span className="mr-1 hidden text-xs text-slate-400 md:inline">Updated {formatTime(query.dataUpdatedAt)}</span>
-          )}
+          {data && <LiveBadge fetching={query.isFetching} updatedAt={query.dataUpdatedAt} />}
 
           <Button variant="secondary" size="sm" onClick={() => query.refetch()} disabled={query.isFetching} aria-label="Refresh dashboard">
-            <RefreshCw className={cn('size-4', query.isFetching && 'animate-spin')} aria-hidden="true" />
+            <RefreshCw className={cn('size-4', query.isFetching && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
             Refresh
           </Button>
 
           {can('products.create') && (
-            <Link
-              to="/products/new"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
+            <Link to="/products/new" className={outlineLink}>
               <Plus className="size-4" aria-hidden="true" />
               Add product
             </Link>
           )}
 
           {can('orders.view') && (
-            <Link
-              to="/orders"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
-            >
+            <Link to="/orders" className={primaryLink}>
               <ShoppingCart className="size-4" aria-hidden="true" />
               View orders
             </Link>
@@ -100,7 +129,7 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      {data?.sales && <SalesCards sales={data.sales} />}
+      {data?.sales && <SalesCards sales={data.sales} weekly={data.weekly} />}
 
       {data?.orders && <OrderCounters orders={data.orders} />}
 
@@ -110,7 +139,7 @@ export default function DashboardPage() {
         <div className="grid gap-6 xl:grid-cols-3">
           {data.weekly && (
             <div className={cn(data.products ? 'xl:col-span-2' : 'xl:col-span-3')}>
-              <WeeklyChart weekly={data.weekly} />
+              <WeeklyChart weekly={data.weekly} today={data.today} />
             </div>
           )}
 
