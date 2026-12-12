@@ -27,6 +27,7 @@ import ShippingZonesPage from '@/pages/shipping/ShippingZonesPage';
 import RolesPage from '@/pages/roles/RolesPage';
 import StaffPage from '@/pages/staff/StaffPage';
 import ChatPage from '@/pages/chat/ChatPage';
+import AnalyticsPage from '@/pages/analytics/AnalyticsPage';
 import SetPasswordPage from '@/pages/auth/SetPasswordPage';
 import CustomersPage from '@/pages/customers/CustomersPage';
 import CustomerDetailPage from '@/pages/customers/CustomerDetailPage';
@@ -55,6 +56,7 @@ const MIGRATED = new Set([
   '/roles',
   '/customers',
   '/chat',
+  '/analytics',
   '/reviews',
   '/faq-library',
 ]);
@@ -274,6 +276,15 @@ export default function App() {
             element={
               <RequirePermission permission="dashboard.view">
                 <FaqLibraryPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="analytics"
+            element={
+              <RequirePermission permission="dashboard.view">
+                <AnalyticsPage />
               </RequirePermission>
             }
           />

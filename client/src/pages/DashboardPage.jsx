@@ -11,6 +11,7 @@ import RecentOrders from '@/components/dashboard/RecentOrders';
 import SalesCards from '@/components/dashboard/SalesCards';
 import StatusReport from '@/components/dashboard/StatusReport';
 import WeeklyChart from '@/components/dashboard/WeeklyChart';
+import VisitorStats from '@/components/analytics/VisitorStats';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -32,7 +33,7 @@ export default function DashboardPage() {
   });
 
   const { data } = query;
-  const hasStats = Boolean(data && (data.sales || data.orders || data.products || data.customers));
+  const hasStats = Boolean(data && (data.sales || data.orders || data.products || data.customers || can('dashboard.visitors')));
   const firstName = user?.name?.split(' ')[0] ?? '';
 
   return (
@@ -102,6 +103,8 @@ export default function DashboardPage() {
       {data?.sales && <SalesCards sales={data.sales} />}
 
       {data?.orders && <OrderCounters orders={data.orders} />}
+
+      {can('dashboard.visitors') && <VisitorStats compact />}
 
       {(data?.weekly || data?.products) && (
         <div className="grid gap-6 xl:grid-cols-3">
