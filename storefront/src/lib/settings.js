@@ -1,0 +1,111 @@
+import { DEFAULT_THEME_ID } from '@/lib/themes';
+
+const CACHE_KEY = 'sf:settings:v1';
+const TRUTHY = new Set([true, 1, '1', 'true', 'yes', 'on']);
+
+const str = (value, fallback = '') => {
+  const text = value == null ? '' : String(value).trim();
+  return text || fallback;
+};
+
+/** The Laravel panel stored flags as "1"/"0" strings; accept those as well as real booleans. */
+const bool = (value, fallback = false) => {
+  if (value === null || value === undefined || value === '') return fallback;
+  return TRUTHY.has(typeof value === 'string' ? value.toLowerCase() : value);
+};
+
+const int = (value, fallback, min, max) => {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+};
+
+const amount = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : 0;
+};
+
+/**
+ * GET /api/settings/public returns a flat { key: value } object where any value may be missing.
+ * This turns it into a typed, fully defaulted structure so components never parse settings themselves.
+ */
+export function normalizeSettings(raw = {}) {
+  return {
+    store: {
+      name: str(raw.store_name, 'Store'),
+      slogan: str(raw.store_slogan),
+      currency: str(raw.store_currency, '৳'),
+      email: str(raw.store_email),
+      phone: str(raw.store_phone),
+      address: str(raw.store_address),
+      mapEmbed: str(raw.google_map_embed),
+      logo: str(raw.store_logo) || null,
+      favicon: str(raw.store_favicon) || null,
+    },
+    brandName: {
+      showDesktop: bool(raw.caravan_name_show_desktop),
+      showMobile: bool(raw.caravan_name_show_mobile),
+      showFooter: bool(raw.caravan_name_show_footer),
+      sizeDesktop: int(raw.caravan_name_size_desktop, 22, 12, 48),
+      sizeMobile: int(raw.caravan_name_size_mobile, 16, 10, 32),
+    },
+    appearance: {
+      theme: str(raw.store_theme, DEFAULT_THEME_ID),
+      mode: str(raw.shop_mode, 'preset'),
+      accent: str(raw.shop_accent, 'preset'),
+      accentColor: str(raw.shop_accent_color),
+      font: str(raw.shop_font, 'preset'),
+      radius: str(raw.shop_radius, 'preset'),
+    },
+    shipping: {
+      cost: amount(raw.shipping_cost),
+      freeAbove: amount(raw.free_shipping_above),
+    },
+    checkout: {
+      fullEnabled: bool(raw.full_checkout_enabled, true),
+    },
+    social: {
+      facebook: str(raw.facebook),
+      instagram: str(raw.instagram),
+      twitter: str(raw.twitter),
+      youtube: str(raw.youtube),
+      tiktok: str(raw.tiktok),
+      whatsapp: str(raw.whatsapp),
+    },
+    seo: {
+      defaultDescription: str(raw.seo_default_description),
+      homeDescription: str(raw.seo_home_description),
+      ogImage: str(raw.seo_og_image_path) || null,
+    },
+    scroller: {
+      enabled: bool(raw.scroller_enabled),
+      text: str(raw.scroller_text),
+      showTop: bool(raw.scroller_show_top, true),
+      showCheckout: bool(raw.scroller_show_checkout),
+      showQuickCheckout: bool(raw.scroller_show_quick_checkout),
+      showLanding: bool(raw.scroller_show_landing),
+    },
+    analytics: {
+      ga4: { enabled: bool(raw.ga4_enabled, true), id: str(raw.ga4_measurement_id) },
+      facebookPixel: { enabled: bool(raw.facebook_pixel_enabled, true), id: str(raw.facebook_pixel_id) },
+      tiktokPixel: { enabled: bool(raw.tiktok_pixel_enabled, true), id: str(raw.tiktok_pixel_id) },
+    },
+  };
+}
+
+/** Last successful public settings, so a returning visitor sees the store (name, logo, look) instantly. */
+export function readCachedSettings() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedSettings(raw) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(raw));
+  } catch {
+    /* private mode or storage full: caching is optional */
+  }
+}

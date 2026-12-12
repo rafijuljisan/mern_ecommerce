@@ -34,6 +34,7 @@ import { publicRoutes as visitorPublic } from '../modules/visitors/visitors.rout
 import { adminRoutes as analyticsAdmin } from '../modules/analytics/analytics.routes.js';
 import { adminRoutes as devicesAdmin } from '../modules/devices/devices.routes.js';
 import { adminRoutes as stockIncidentsAdmin } from '../modules/stockIncidents/stockIncidents.routes.js';
+import { adminRoutes as searchAdmin } from '../modules/search/search.routes.js';
 
 const router = Router();
 
@@ -89,6 +90,7 @@ admin.use('/notifications', notificationsAdmin);
 admin.use('/conversion-events', conversionsAdmin);
 admin.use('/chat', chatAdmin);
 admin.use('/analytics', analyticsAdmin);
+admin.use('/search', searchAdmin);
 
 router.use('/admin', admin);
 

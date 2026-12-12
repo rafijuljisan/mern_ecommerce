@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/* ==========================================================================================
+   Storefront design tokens
+   ------------------------------------------------------------------------------------------
+   Every colour, radius, shadow and font is a CSS variable (--sf-*). The look is switched by
+   data attributes on <html> (see src/lib/themeEngine.js), driven by the admin Settings:
+     data-skin    classic | glass | caravan
+     data-mode    light | dark
+     data-accent  indigo | blue | ocean | violet | orange | green | red | likey | gold | noir | custom
+     data-font    manrope | jakarta | dmsans | editorial
+     data-radius  sharp | soft | round
+   Components only use the utilities below (bg-surface, text-ink, border-line, bg-accent, rounded-card ...),
+   so a new theme never needs component changes.
+   ========================================================================================== */
+
+@theme inline {
+  --font-sans: var(--sf-font-sans);
+  --font-display: var(--sf-font-display);
+
+  --color-bg: var(--sf-bg);
+  --color-surface: var(--sf-surface);
+  --color-sunken: var(--sf-sunken);
+  --color-ink: var(--sf-ink);
+  --color-ink-soft: var(--sf-ink-soft);
+  --color-ink-faint: var(--sf-ink-faint);
+  --color-line: var(--sf-line);
+  --color-line-strong: var(--sf-line-strong);
+
+  --color-accent: var(--sf-accent-600);
+  --color-accent-50: var(--sf-accent-50);
+  --color-accent-100: var(--sf-accent-100);
+  --color-accent-200: var(--sf-accent-200);
+  --color-accent-300: var(--sf-accent-300);
+  --color-accent-400: var(--sf-accent-400);
+  --color-accent-500: var(--sf-accent-500);
+  --color-accent-600: var(--sf-accent-600);
+  --color-accent-700: var(--sf-accent-700);
+  --color-accent-800: var(--sf-accent-800);
+  --color-accent-900: var(--sf-accent-900);
+  --color-accent-ink: var(--sf-accent-ink);
+  --color-on-accent: var(--sf-on-accent);
+  --color-accent-2: var(--sf-accent-2);
+
+  --color-success: var(--sf-success);
+  --color-warn: var(--sf-warn);
+  --color-danger: var(--sf-danger);
+
+  --radius-control: var(--sf-radius-control);
+  --radius-card: var(--sf-radius-card);
+  --radius-pill: var(--sf-radius-pill);
+
+  --shadow-card: var(--sf-shadow-card);
+  --shadow-pop: var(--sf-shadow-pop);
+}
+
+/* ---------------------------------- defaults: classic · light · indigo · Manrope · soft ---------------------------------- */
+
+:root {
+  --sf-font-sans: "Manrope", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-font-display: var(--sf-font-sans);
+
+  --sf-bg: #faf8f5;
+  --sf-bg-image: none;
+  --sf-surface: #ffffff;
+  --sf-sunken: #f3efe9;
+  --sf-ink: #1c1917;
+  --sf-ink-soft: #57534e;
+  --sf-ink-faint: #78716c;
+  --sf-line: #e7e2db;
+  --sf-line-strong: #d3ccc1;
+  --sf-accent-2: var(--sf-accent-400);
+  --sf-glass-blur: 0px;
+
+  --sf-success: #15803d;
+  --sf-warn: #b45309;
+  --sf-danger: #b91c1c;
+
+  --sf-shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 28px -14px rgb(28 25 23 / 0.14);
+  --sf-shadow-pop: 0 20px 50px -18px rgb(28 25 23 / 0.3);
+
+  --sf-radius-control: 8px;
+  --sf-radius-card: 14px;
+  --sf-radius-pill: 999px;
+
+  /* One brand colour in, a full scale out. The accent id (or a custom hex) only sets --sf-accent-base. */
+  --sf-accent-base: #4f46e5;
+  --sf-on-accent: #ffffff;
+  --sf-accent-50: color-mix(in oklab, var(--sf-accent-base) 8%, white);
+  --sf-accent-100: color-mix(in oklab, var(--sf-accent-base) 15%, white);
+  --sf-accent-200: color-mix(in oklab, var(--sf-accent-base) 28%, white);
+  --sf-accent-300: color-mix(in oklab, var(--sf-accent-base) 46%, white);
+  --sf-accent-400: color-mix(in oklab, var(--sf-accent-base) 70%, white);
+  --sf-accent-500: color-mix(in oklab, var(--sf-accent-base) 88%, white);
+  --sf-accent-600: var(--sf-accent-base);
+  --sf-accent-700: color-mix(in oklab, var(--sf-accent-base) 84%, black);
+  --sf-accent-800: color-mix(in oklab, var(--sf-accent-base) 68%, black);
+  --sf-accent-900: color-mix(in oklab, var(--sf-accent-base) 50%, black);
+  --sf-accent-ink: var(--sf-accent-700);
+}
+
+/* ------------------------------------------------------ skins · modes ------------------------------------------------------ */
+
+[data-mode="dark"] {
+  --sf-bg: #0f0e0d;
+  --sf-surface: #181716;
+  --sf-sunken: #0b0a0a;
+  --sf-ink: #f5f2ee;
+  --sf-ink-soft: #b8b1a8;
+  --sf-ink-faint: #8d867d;
+  --sf-line: #2a2826;
+  --sf-line-strong: #3b3834;
+
+  --sf-success: #4ade80;
+  --sf-warn: #fbbf24;
+  --sf-danger: #f87171;
+
+  --sf-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -14px rgb(0 0 0 / 0.7);
+  --sf-shadow-pop: 0 24px 60px -18px rgb(0 0 0 / 0.8);
+
+  --sf-accent-50: color-mix(in oklab, var(--sf-accent-base) 14%, black);
+  --sf-accent-100: color-mix(in oklab, var(--sf-accent-base) 22%, black);
+  --sf-accent-200: color-mix(in oklab, var(--sf-accent-base) 36%, black);
+  --sf-accent-ink: color-mix(in oklab, var(--sf-accent-base) 58%, white);
+}
+
+[data-skin="caravan"] {
+  --sf-bg: #f2f8fb;
+  --sf-bg-image: linear-gradient(180deg, color-mix(in oklab, var(--sf-accent-600) 10%, #f2f8fb) 0, #f2f8fb 30rem);
+  --sf-surface: #ffffff;
+  --sf-sunken: #e8f1f6;
+  --sf-ink: #0c2a3e;
+  --sf-ink-soft: #456579;
+  --sf-ink-faint: #637f90;
+  --sf-line: #d6e5ee;
+  --sf-line-strong: #bcd2df;
+  --sf-accent-2: #f97316;
+  --sf-shadow-card: 0 1px 2px rgb(12 42 62 / 0.05), 0 12px 30px -16px rgb(12 42 62 / 0.2);
+  --sf-shadow-pop: 0 22px 54px -20px rgb(12 42 62 / 0.38);
+}
+
+[data-skin="caravan"][data-mode="dark"] {
+  --sf-bg: #06141c;
+  --sf-bg-image: linear-gradient(180deg, color-mix(in oklab, var(--sf-accent-600) 22%, #06141c) 0, #06141c 30rem);
+  --sf-surface: #0d212d;
+  --sf-sunken: #04101a;
+  --sf-ink: #eaf4fa;
+  --sf-ink-soft: #a9c2d1;
+  --sf-ink-faint: #7d98a9;
+  --sf-line: #17323f;
+  --sf-line-strong: #234658;
+  --sf-accent-2: #fb923c;
+}
+
+[data-skin="glass"] {
+  --sf-bg: #e9f3fb;
+  --sf-bg-image:
+    radial-gradient(52rem 36rem at 6% -8%, color-mix(in oklab, var(--sf-accent-600) 26%, transparent), transparent 70%),
+    radial-gradient(44rem 32rem at 100% 2%, color-mix(in oklab, var(--sf-accent-2) 22%, transparent), transparent 70%);
+  --sf-surface: rgb(255 255 255 / 0.62);
+  --sf-sunken: rgb(255 255 255 / 0.4);
+  --sf-ink: #0b2540;
+  --sf-ink-soft: #3f5b76;
+  --sf-ink-faint: #5d7790;
+  --sf-line: rgb(11 37 64 / 0.1);
+  --sf-line-strong: rgb(11 37 64 / 0.2);
+  --sf-accent-2: #14b8a6;
+  --sf-glass-blur: 20px;
+  --sf-shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 16px 36px -18px rgb(11 37 64 / 0.28);
+  --sf-shadow-pop: 0 24px 60px -20px rgb(11 37 64 / 0.4);
+}
+
+[data-skin="glass"][data-mode="dark"] {
+  --sf-bg: #090912;
+  --sf-bg-image:
+    radial-gradient(52rem 36rem at 8% -8%, color-mix(in oklab, var(--sf-accent-600) 42%, transparent), transparent 70%),
+    radial-gradient(44rem 32rem at 100% 4%, color-mix(in oklab, var(--sf-accent-2) 26%, transparent), transparent 70%);
+  --sf-surface: rgb(255 255 255 / 0.06);
+  --sf-sunken: rgb(255 255 255 / 0.035);
+  --sf-ink: #f3f3fb;
+  --sf-ink-soft: #b4b4cc;
+  --sf-ink-faint: #8585a3;
+  --sf-line: rgb(255 255 255 / 0.12);
+  --sf-line-strong: rgb(255 255 255 / 0.22);
+  --sf-accent-2: #22d3ee;
+  --sf-glass-blur: 22px;
+  --sf-shadow-card: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 44px -22px rgb(0 0 0 / 0.7);
+  --sf-shadow-pop: 0 28px 70px -20px rgb(0 0 0 / 0.85);
+}
+
+/* -------------------------------------------------------- accents -------------------------------------------------------- */
+
+[data-accent="indigo"] { --sf-accent-base: #4f46e5; }
+[data-accent="blue"] { --sf-accent-base: #2563eb; }
+[data-accent="ocean"] { --sf-accent-base: #0369a1; }
+[data-accent="violet"] { --sf-accent-base: #7c3aed; }
+[data-accent="orange"] { --sf-accent-base: #c2410c; }
+[data-accent="green"] { --sf-accent-base: #047857; }
+[data-accent="red"] { --sf-accent-base: #be123c; }
+[data-accent="likey"] { --sf-accent-base: #4d8025; }
+[data-accent="gold"] { --sf-accent-base: #a16207; }
+[data-accent="noir"] { --sf-accent-base: #1c1917; }
+[data-mode="dark"][data-accent="noir"] {
+  --sf-accent-base: #f5f2ee;
+  --sf-on-accent: #1c1917;
+}
+
+/* --------------------------------------------------------- fonts --------------------------------------------------------- */
+
+[data-font="manrope"] {
+  --sf-font-sans: "Manrope", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-font-display: var(--sf-font-sans);
+}
+[data-font="jakarta"] {
+  --sf-font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-font-display: var(--sf-font-sans);
+}
+[data-font="dmsans"] {
+  --sf-font-sans: "DM Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-font-display: var(--sf-font-sans);
+}
+[data-font="editorial"] {
+  --sf-font-sans: "Manrope", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-font-display: "Fraunces", "Noto Serif Bengali", "Hind Siliguri", Georgia, serif;
+}
+
+/* --------------------------------------------------------- radius --------------------------------------------------------- */
+
+[data-radius="sharp"] { --sf-radius-control: 2px; --sf-radius-card: 4px; }
+[data-radius="soft"] { --sf-radius-control: 8px; --sf-radius-card: 14px; }
+[data-radius="round"] { --sf-radius-control: 14px; --sf-radius-card: 24px; }
+
+/* ---------------------------------------------------------- base ---------------------------------------------------------- */
+
+@layer base {
+  html {
+    background: var(--sf-bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  /* Standard reading size: 15 px body. Headings use the Tailwind scale. */
+  body {
+    margin: 0;
+    background: transparent;
+    color: var(--sf-ink);
+    font-family: var(--sf-font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The decorative background (glass glows, caravan sky) sits on its own fixed layer so it never scrolls or janks on mobile. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--sf-bg-image);
+    pointer-events: none;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--sf-font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--sf-accent-500) 30%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sf-accent-500);
+    outline-offset: 2px;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------- components ------------------------------------------------------- */
+
+@layer components {
+  .sf-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .sf-container { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .sf-container { padding-inline: 2rem; }
+  }
+
+  /* The one card surface: solid in classic/caravan, frosted in glass (blur is 0 elsewhere). */
+  .sf-panel {
+    background: var(--sf-surface);
+    border: 1px solid var(--sf-line);
+    border-radius: var(--sf-radius-card);
+    box-shadow: var(--sf-shadow-card);
+    -webkit-backdrop-filter: blur(var(--sf-glass-blur)) saturate(150%);
+    backdrop-filter: blur(var(--sf-glass-blur)) saturate(150%);
+  }
+
+  .sf-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sf-ink-faint);
+  }
+}

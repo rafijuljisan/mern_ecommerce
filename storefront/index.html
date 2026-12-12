@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8f5" />
+    <title>Loading…</title>
+
+    <!-- Re-apply the last saved look before the first paint, so dark / glass themes never flash light. -->
+    <script>
+      (function () {
+        try {
+          var look = JSON.parse(localStorage.getItem('sf:look:v1') || 'null');
+          if (!look) return;
+          var root = document.documentElement;
+          ['theme', 'skin', 'mode', 'accent', 'font', 'radius'].forEach(function (key) {
+            if (look[key]) root.dataset[key] = look[key];
+          });
+          if (look.mode) root.style.colorScheme = look.mode;
+          if (look.accentBase) {
+            root.style.setProperty('--sf-accent-base', look.accentBase);
+            root.style.setProperty('--sf-on-accent', look.onAccent || '#ffffff');
+          }
+        } catch (e) {
+          /* storage blocked: the default look is used until the settings load */
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Default heading/body font. Other fonts are added at runtime when the store setting asks for them. -->
+    <link
+      id="sf-font-manrope"
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    />
+    <!-- Bengali glyph fallback (the browser only downloads it when Bengali text appears). -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
