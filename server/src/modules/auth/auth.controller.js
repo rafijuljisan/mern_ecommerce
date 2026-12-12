@@ -11,7 +11,19 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { user, accessToken, refreshToken } = await authService.login(req.body, requestInfo(req));
+  const result = await authService.login(req.body, requestInfo(req));
+
+  // 2FA account: no session yet, the client must send the code to /auth/two-factor-challenge.
+  if (result.twoFactorRequired) {
+    return res.json({ success: true, data: { twoFactorRequired: true, challengeToken: result.challengeToken } });
+  }
+
+  setRefreshCookie(res, result.refreshToken);
+  res.json({ success: true, data: { user: result.user, accessToken: result.accessToken } });
+});
+
+export const twoFactorChallenge = asyncHandler(async (req, res) => {
+  const { user, accessToken, refreshToken } = await authService.completeTwoFactorLogin(req.body, requestInfo(req));
   setRefreshCookie(res, refreshToken);
   res.json({ success: true, data: { user, accessToken } });
 });

@@ -39,9 +39,22 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   const login = useCallback(async (credentials) => {
-    const { user } = await authApi.login(credentials);
+    const result = await authApi.login(credentials);
+    if (result.twoFactorRequired) return result; // the sign-in page asks for the code next
+
+    setState({ user: result.user, status: 'authenticated' });
+    return result.user;
+  }, []);
+
+  const completeTwoFactor = useCallback(async (payload) => {
+    const { user } = await authApi.completeTwoFactor(payload);
     setState({ user, status: 'authenticated' });
     return user;
+  }, []);
+
+  /** Merges fresh fields (name, avatar, 2FA flag…) into the signed-in user without a reload. */
+  const patchUser = useCallback((changes) => {
+    setState((current) => (current.user ? { ...current, user: { ...current.user, ...changes } } : current));
   }, []);
 
   const register = useCallback(async (payload) => {
@@ -77,12 +90,14 @@ export function AuthProvider({ children }) {
       status: state.status,
       isAuthenticated: state.status === 'authenticated',
       login,
+      completeTwoFactor,
+      patchUser,
       register,
       logout,
       can,
       canAny,
     }),
-    [state, login, register, logout, can, canAny]
+    [state, login, completeTwoFactor, patchUser, register, logout, can, canAny]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

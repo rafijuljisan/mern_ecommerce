@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { initialsOf, roleLabel } from '@/lib/user';
 import { cn } from '@/lib/utils';
@@ -60,6 +61,16 @@ export default function UserMenu() {
               {roleLabel(user)}
             </span>
           </div>
+
+          <Link
+            to="/profile"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <UserRound className="size-4" aria-hidden="true" />
+            My profile
+          </Link>
 
           <button
             type="button"

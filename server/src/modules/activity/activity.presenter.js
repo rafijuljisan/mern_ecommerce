@@ -144,7 +144,7 @@ export function presentActivity(row) {
     id: String(row._id),
     createdAt: row.createdAt,
     event: row.event ?? null,
-    eventLabel: String(row.event || 'logged').toUpperCase(),
+    eventLabel: String(row.event || 'logged').replace(/_/g, ' ').toUpperCase(),
     logName: row.logName ?? 'default',
     logLabel: headline(row.logName ?? 'default'),
     causer: row.causer ? { id: String(row.causer), name: row.causerName ?? 'Deleted user' } : null,

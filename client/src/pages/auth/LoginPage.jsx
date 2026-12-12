@@ -6,6 +6,7 @@ import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import PasswordField from '@/components/ui/PasswordField';
 import TextField from '@/components/ui/TextField';
+import TwoFactorChallengeForm from '@/components/auth/TwoFactorChallengeForm';
 import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { parseApiError } from '@/lib/errors';
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [challengeToken, setChallengeToken] = useState(null);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -41,7 +43,11 @@ export default function LoginPage() {
 
     try {
       // On success the user state changes and <GuestRoute> redirects.
-      await login({ email: values.email.trim(), password: values.password });
+      const result = await login({ email: values.email.trim(), password: values.password });
+      if (result?.twoFactorRequired) {
+        setValues((current) => ({ ...current, password: '' }));
+        setChallengeToken(result.challengeToken);
+      }
     } catch (error) {
       const parsed = parseApiError(error);
       setErrors(parsed.fieldErrors);
@@ -50,6 +56,21 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  if (challengeToken) {
+    return (
+      <AuthShell title="Two-factor authentication" subtitle="Enter the code from your authenticator app to finish signing in.">
+        <TwoFactorChallengeForm
+          challengeToken={challengeToken}
+          onBack={() => setChallengeToken(null)}
+          onExpired={(message) => {
+            setChallengeToken(null);
+            setFormError(message);
+          }}
+        />
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell

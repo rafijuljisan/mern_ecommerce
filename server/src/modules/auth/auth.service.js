@@ -3,9 +3,10 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { imageUrls } from '../../services/imageService.js';
 import { ALL_PERMISSIONS } from '../../config/permissions.js';
-import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/tokens.js';
+import { signAccessToken, signChallengeToken, signRefreshToken, verifyChallengeToken, verifyRefreshToken } from '../../utils/tokens.js';
 import { availableIn, clear, hit, tooManyAttempts } from '../../utils/rateLimiter.js';
 import { recordLoginAttempt } from '../../services/loginAttempts.js';
+import { isEnabled as twoFactorEnabled, verifyChallenge } from '../twoFactor/twoFactor.service.js';
 
 const INVALID_CREDENTIALS = 'These credentials do not match our records';
 
@@ -97,7 +98,63 @@ export async function login({ email, password }, context = {}) {
     await User.updateOne({ _id: user._id }, { $set: { failedLoginAttempts: 0, lockedUntil: null } });
   }
 
+  // Password is right but the account has 2FA: no session yet, only a 5-minute challenge.
+  if (twoFactorEnabled(user)) {
+    await recordLoginAttempt({ user, email, status: 'success', reason: 'two_factor_required', context });
+    return { twoFactorRequired: true, challengeToken: signChallengeToken(user) };
+  }
+
   await recordLoginAttempt({ user, email, status: 'success', context });
+
+  return { user: toPublicUser(user), ...issueTokens(user) };
+}
+
+/** Second login step: checks the authenticator (or recovery) code and issues the session. */
+export async function completeTwoFactorLogin({ challengeToken, code, recoveryCode }, context = {}) {
+  let payload;
+  try {
+    payload = verifyChallengeToken(challengeToken);
+  } catch {
+    throw ApiError.unauthorized('Your sign-in session expired. Please sign in again.');
+  }
+
+  const throttleKey = `two-factor:${payload.sub}|${context.ip ?? ''}`;
+  if (tooManyAttempts(throttleKey, THROTTLE_MAX)) {
+    throw new ApiError(429, `Too many attempts. Please try again in ${availableIn(throttleKey)} second(s).`);
+  }
+
+  const user = await User.findById(payload.sub)
+    .select('+twoFactor.secret +twoFactor.recoveryCodes')
+    .populate('role', 'name slug permissions');
+
+  if (!user || user.tokenVersion !== payload.v || !twoFactorEnabled(user)) {
+    throw ApiError.unauthorized('Your sign-in session expired. Please sign in again.');
+  }
+
+  if (user.isLocked()) {
+    await recordLoginAttempt({ user, email: user.email, status: 'locked', reason: 'account_locked', context });
+    throw new ApiError(423, 'Account is temporarily locked. Please try again later.');
+  }
+
+  const result = await verifyChallenge(user, { code, recoveryCode });
+
+  if (!result.ok) {
+    hit(throttleKey, 60);
+    await recordLoginAttempt({
+      user,
+      email: user.email,
+      status: 'failed',
+      reason: result.kind === 'recovery' ? 'two_factor_invalid_recovery_code' : 'two_factor_invalid_code',
+      context,
+    });
+
+    const field = result.kind === 'recovery' ? 'recoveryCode' : 'code';
+    const message = result.kind === 'recovery' ? 'The provided recovery code is invalid.' : 'The provided two-factor code is invalid.';
+    throw new ApiError(422, message, [{ field, message }]);
+  }
+
+  clear(throttleKey);
+  await recordLoginAttempt({ user, email: user.email, status: 'success', reason: 'two_factor_verified', context });
 
   return { user: toPublicUser(user), ...issueTokens(user) };
 }

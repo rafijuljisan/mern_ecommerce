@@ -49,6 +49,10 @@ const schema = z.object({
   SMTP_PASS: z.string().default(''),
   MAIL_FROM_ADDRESS: z.string().default(''),
   MAIL_FROM_NAME: z.string().default('LikeyShop'),
+  // Two-factor authentication. TWO_FACTOR_KEY encrypts the stored secrets; set it to a long random string
+  // (if empty it is derived from JWT_REFRESH_SECRET, which then must never change).
+  TWO_FACTOR_KEY: z.string().default(''),
+  TWO_FACTOR_ISSUER: z.string().default('LikeyShop'),
 });
 
 const parsed = schema.safeParse(process.env);

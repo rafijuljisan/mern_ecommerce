@@ -33,6 +33,7 @@ import SetPasswordPage from '@/pages/auth/SetPasswordPage';
 import CustomersPage from '@/pages/customers/CustomersPage';
 import CustomerDetailPage from '@/pages/customers/CustomerDetailPage';
 import LoginAttemptsPage from '@/pages/security/LoginAttemptsPage';
+import ProfilePage from '@/pages/ProfilePage';
 import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import FaqLibraryPage from '@/pages/faq/FaqLibraryPage';
 
@@ -238,6 +239,9 @@ export default function App() {
               </RequirePermission>
             }
           />
+
+          {/* Every signed-in user manages their own profile; no permission needed. */}
+          <Route path="profile" element={<ProfilePage />} />
 
           <Route
             path="activity-log"

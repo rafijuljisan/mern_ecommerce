@@ -28,6 +28,16 @@ export const passwordTokenParams = {
   params: z.object({ token: linkToken }),
 };
 
+export const twoFactorChallengeSchema = {
+  body: z
+    .object({
+      challengeToken: z.string().trim().min(20, 'Invalid sign-in session').max(1000),
+      code: z.string().trim().max(20).optional(),
+      recoveryCode: z.string().trim().max(40).optional(),
+    })
+    .refine((value) => value.code || value.recoveryCode, { path: ['code'], message: 'Enter your authentication code' }),
+};
+
 export const passwordSetupSchema = {
   body: z.object({
     token: linkToken,

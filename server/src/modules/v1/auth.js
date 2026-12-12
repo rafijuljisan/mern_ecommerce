@@ -6,6 +6,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { findByToken, issueToken, revokeToken } from '../../services/apiTokens.js';
 import { fieldError } from './errors.js';
 import { recordLoginAttempt, requestInfo } from '../../services/loginAttempts.js';
+import { verifyChallenge } from '../twoFactor/twoFactor.service.js';
 
 const bearer = (req) => {
   const [scheme, token] = String(req.headers.authorization ?? '').split(' ');
@@ -64,6 +65,26 @@ export const login = asyncHandler(async (req, res) => {
   if (!user || !(await user.comparePassword(password))) {
     await recordMobile(req, { user, email: normalized, status: 'failed', reason: 'invalid_credentials' });
     throw fieldError('email', 'The provided credentials are incorrect.');
+  }
+
+  // Accounts with 2FA must also send a code, so the mobile login cannot bypass it.
+  if (user.twoFactor?.confirmedAt) {
+    const secured = await User.findById(user._id).select('+twoFactor.secret +twoFactor.recoveryCodes');
+    const code = req.body.code ?? req.body.two_factor_code;
+    const recoveryCode = req.body.recovery_code;
+
+    if (!code && !recoveryCode) throw fieldError('code', 'Two-factor authentication code required.');
+
+    const result = await verifyChallenge(secured, { code, recoveryCode });
+    if (!result.ok) {
+      await recordMobile(req, {
+        user,
+        email: normalized,
+        status: 'failed',
+        reason: result.kind === 'recovery' ? 'two_factor_invalid_recovery_code' : 'two_factor_invalid_code',
+      });
+      throw fieldError('code', 'The provided two-factor code is invalid.');
+    }
   }
 
   await respondWithToken(req, res, user, { deviceName });

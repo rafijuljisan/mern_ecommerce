@@ -15,6 +15,7 @@ import v1Routes from '../modules/v1/routes.js';
 import checkoutRoutes from '../modules/checkout/checkout.routes.js';
 import trackingRoutes from '../modules/tracking/tracking.routes.js';
 import accountRoutes from '../modules/account/account.routes.js';
+import twoFactorRoutes from '../modules/twoFactor/twoFactor.routes.js';
 import { adminRoutes as incompleteAdmin, publicRoutes as leadsPublic } from '../modules/incomplete/incomplete.routes.js';
 import uploadRoutes from '../modules/uploads/uploads.routes.js';
 import webhookRoutes from '../modules/webhooks/webhooks.routes.js';
@@ -57,6 +58,7 @@ router.use('/checkout', checkoutRoutes);
 router.use('/leads', leadsPublic);
 router.use('/track', trackingRoutes);
 router.use('/t', visitorPublic); // visitor beacons + search log: /api/t/pv, /api/t/ping, /api/t/search
+router.use('/account/two-factor', twoFactorRoutes);
 router.use('/account', accountRoutes);
 router.use('/webhooks', webhookRoutes);
 

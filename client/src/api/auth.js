@@ -7,7 +7,17 @@ async function establishSession(request) {
   return data.data; // { user, accessToken }
 }
 
-export const login = (credentials) => establishSession(api.post('/auth/login', credentials));
+/** Resolves { user, accessToken }, or { twoFactorRequired: true, challengeToken } when a code is still needed. */
+export async function login(credentials) {
+  const { data } = await api.post('/auth/login', credentials);
+  if (data.data.twoFactorRequired) return { twoFactorRequired: true, challengeToken: data.data.challengeToken };
+
+  tokenStore.set(data.data.accessToken);
+  return data.data;
+}
+
+/** Second sign-in step: { challengeToken, code } or { challengeToken, recoveryCode }. */
+export const completeTwoFactor = (payload) => establishSession(api.post('/auth/two-factor-challenge', payload));
 
 export const register = (payload) => establishSession(api.post('/auth/register', payload));
 
