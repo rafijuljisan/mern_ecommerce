@@ -32,6 +32,7 @@ import AnalyticsPage from '@/pages/analytics/AnalyticsPage';
 import SetPasswordPage from '@/pages/auth/SetPasswordPage';
 import CustomersPage from '@/pages/customers/CustomersPage';
 import CustomerDetailPage from '@/pages/customers/CustomerDetailPage';
+import LoginAttemptsPage from '@/pages/security/LoginAttemptsPage';
 import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import FaqLibraryPage from '@/pages/faq/FaqLibraryPage';
 
@@ -57,6 +58,7 @@ const MIGRATED = new Set([
   '/staff',
   '/roles',
   '/customers',
+  '/login-attempts',
   '/chat',
   '/analytics',
   '/reviews',
@@ -225,6 +227,14 @@ export default function App() {
             element={
               <RequirePermission permission="customers.view">
                 <CustomerDetailPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="login-attempts"
+            element={
+              <RequirePermission permission="settings.view">
+                <LoginAttemptsPage />
               </RequirePermission>
             }
           />

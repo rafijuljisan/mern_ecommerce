@@ -4,8 +4,13 @@ import { ApiError } from '../../utils/ApiError.js';
 import { imageUrls } from '../../services/imageService.js';
 import { ALL_PERMISSIONS } from '../../config/permissions.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/tokens.js';
+import { availableIn, clear, hit, tooManyAttempts } from '../../utils/rateLimiter.js';
+import { recordLoginAttempt } from '../../services/loginAttempts.js';
 
 const INVALID_CREDENTIALS = 'These credentials do not match our records';
+
+/** Laravel LoginRequest: 5 tries per email + IP address per minute. */
+const THROTTLE_MAX = 5;
 
 export function toPublicUser(user) {
   return {
@@ -48,12 +53,22 @@ export async function register({ name, email, phone, password }) {
   return { user: toPublicUser(user), ...issueTokens(user) };
 }
 
-export async function login({ email, password }) {
+export async function login({ email, password }, context = {}) {
+  const throttleKey = `login:${email}|${context.ip ?? ''}`;
+  if (tooManyAttempts(throttleKey, THROTTLE_MAX)) {
+    throw new ApiError(429, `Too many login attempts. Please try again in ${availableIn(throttleKey)} second(s).`);
+  }
+
   const user = await User.findOne({ email }).select('+password').populate('role', 'name slug permissions');
 
-  if (!user) throw ApiError.unauthorized(INVALID_CREDENTIALS);
+  if (!user) {
+    hit(throttleKey, 60);
+    await recordLoginAttempt({ email, status: 'failed', reason: 'invalid_credentials', context });
+    throw ApiError.unauthorized(INVALID_CREDENTIALS);
+  }
 
   if (user.isLocked()) {
+    await recordLoginAttempt({ user, email, status: 'locked', reason: 'account_locked', context });
     const minutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
     throw new ApiError(423, `Account is temporarily locked. Try again in ${minutes} minute(s).`);
   }
@@ -71,12 +86,18 @@ export async function login({ email, password }) {
     } else {
       await User.updateOne({ _id: user._id }, { $inc: { failedLoginAttempts: 1 } });
     }
+    hit(throttleKey, 60);
+    await recordLoginAttempt({ user, email, status: 'failed', reason: 'invalid_credentials', context });
     throw ApiError.unauthorized(INVALID_CREDENTIALS);
   }
+
+  clear(throttleKey);
 
   if (user.failedLoginAttempts > 0 || user.lockedUntil) {
     await User.updateOne({ _id: user._id }, { $set: { failedLoginAttempts: 0, lockedUntil: null } });
   }
+
+  await recordLoginAttempt({ user, email, status: 'success', context });
 
   return { user: toPublicUser(user), ...issueTokens(user) };
 }

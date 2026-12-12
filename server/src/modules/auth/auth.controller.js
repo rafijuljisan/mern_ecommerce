@@ -2,6 +2,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { REFRESH_COOKIE, clearRefreshCookie, setRefreshCookie } from '../../utils/tokens.js';
 import * as authService from './auth.service.js';
 import { completePasswordLink, inspectPasswordLink } from '../../services/passwordLinks.js';
+import { requestInfo } from '../../services/loginAttempts.js';
 
 export const register = asyncHandler(async (req, res) => {
   const { user, accessToken, refreshToken } = await authService.register(req.body);
@@ -10,7 +11,7 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { user, accessToken, refreshToken } = await authService.login(req.body);
+  const { user, accessToken, refreshToken } = await authService.login(req.body, requestInfo(req));
   setRefreshCookie(res, refreshToken);
   res.json({ success: true, data: { user, accessToken } });
 });

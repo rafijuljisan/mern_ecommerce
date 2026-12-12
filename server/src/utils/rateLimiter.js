@@ -28,3 +28,11 @@ export function hit(key, decaySeconds = 60) {
   bucket.hits += 1;
   return bucket.hits;
 }
+
+/** RateLimiter::availableIn($key): whole seconds until the window ends. */
+export const availableIn = (key) => Math.max(0, Math.ceil(((live(key)?.expires ?? Date.now()) - Date.now()) / 1000));
+
+/** RateLimiter::clear($key). */
+export const clear = (key) => {
+  buckets.delete(key);
+};
