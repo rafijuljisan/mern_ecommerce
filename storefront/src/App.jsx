@@ -9,8 +9,9 @@ const ShopPage = lazy(() => import('@/pages/ShopPage'));
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'));
 const FlashSalePage = lazy(() => import('@/pages/FlashSalePage'));
 const FoundationPage = lazy(() => import('@/pages/FoundationPage'));
+const TrackOrderPage = lazy(() => import('@/pages/TrackOrderPage'));
 
-// Next steps add cart, checkout, order tracking and the policy pages here.
+// Next steps add cart, checkout and the policy pages here.
 export default function App() {
   return (
     <Routes>
@@ -20,6 +21,8 @@ export default function App() {
         <Route path="shop/:slug" element={<ProductDetailPage />} />
         <Route path="category/:slug" element={<ShopPage />} />
         <Route path="flash-sale" element={<FlashSalePage />} />
+        <Route path="track-order" element={<TrackOrderPage />} />
+        <Route path="track-order/:orderNumber" element={<TrackOrderPage />} />
         {/* Design playground: try every theme, mode, accent, font and corner style. Development only. */}
         {import.meta.env.DEV && <Route path="_design" element={<FoundationPage />} />}
         <Route path="*" element={<ComingSoonPage />} />

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Product } from '../../models/Product.js';
 import { Category } from '../../models/Category.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -31,7 +32,8 @@ export async function publicList(q) {
   if (q.category) {
     const category = await Category.findOne({ slug: q.category, isActive: true }).select('_id').lean();
     if (!category) return { items: [], meta: buildMeta(q.page, q.limit, 0) };
-    const ids = await descendantIds(category._id);
+    // aggregate() does not cast values the way find() does, so the ids must be real ObjectIds here.
+    const ids = (await descendantIds(category._id)).map((id) => new mongoose.Types.ObjectId(id));
     and.push({ $or: [{ category: { $in: ids } }, { categories: { $in: ids } }] });
   }
 
