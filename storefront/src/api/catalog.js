@@ -28,3 +28,21 @@ export async function fetchFeaturedReviews(limit = 3) {
   const { data } = await api.get('/products/reviews/featured', { params: { limit } });
   return data.data ?? [];
 }
+
+/** Full product page payload: images, variants, attributes, FAQs, SEO and up to 8 related cards. Rejects with a 404 when missing. */
+export async function fetchProduct(slug) {
+  const { data } = await api.get(`/products/${encodeURIComponent(slug)}`);
+  return data.data;
+}
+
+/** Approved reviews of a product. params: page, limit, rating (1-5), withPhotos, sort (newest | highest | lowest). meta.summary = { average, count, breakdown }. */
+export async function fetchProductReviews(slug, params) {
+  const { data } = await api.get(`/products/${encodeURIComponent(slug)}/reviews`, { params });
+  return { items: data.data ?? [], meta: data.meta ?? {} };
+}
+
+/** Sends a review as multipart form data (photos in "files"). The review is shown after an admin approves it. */
+export async function submitProductReview(slug, formData) {
+  const { data } = await api.post(`/products/${encodeURIComponent(slug)}/reviews`, formData);
+  return data;
+}

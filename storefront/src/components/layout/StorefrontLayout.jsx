@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Suspense, useCallback, useState } from 'react';
+import { Outlet, useMatch } from 'react-router-dom';
 import Announcement from '@/components/layout/Announcement';
 import BottomBar from '@/components/layout/BottomBar';
 import Footer from '@/components/layout/Footer';
@@ -12,6 +12,8 @@ import TrackingBridge from '@/components/system/TrackingBridge';
 export default function StorefrontLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Product pages have their own sticky buy bar in that spot.
+  const onProductPage = Boolean(useMatch('/shop/:slug'));
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -24,11 +26,19 @@ export default function StorefrontLayout() {
       <MobileDrawer open={menuOpen} onClose={closeMenu} />
 
       <main id="main" className="flex-1 pb-24 md:pb-0">
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="grid min-h-[40vh] place-items-center" aria-hidden="true">
+              <span className="size-8 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
       <Footer />
-      <BottomBar />
+      {!onProductPage && <BottomBar />}
 
       <ScrollToTop />
       <TrackingBridge />
