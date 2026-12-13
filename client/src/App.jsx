@@ -23,7 +23,6 @@ import IncompleteOrdersPage from '@/pages/orders/IncompleteOrdersPage';
 import OrderCreatePage from '@/pages/orders/OrderCreatePage';
 import CategoriesPage from '@/pages/categories/CategoriesPage';
 import CouponsPage from '@/pages/coupons/CouponsPage';
-import BannersPage from '@/pages/banners/BannersPage';
 import ShippingZonesPage from '@/pages/shipping/ShippingZonesPage';
 import RolesPage from '@/pages/roles/RolesPage';
 import StaffPage from '@/pages/staff/StaffPage';
@@ -182,14 +181,7 @@ export default function App() {
               </RequirePermission>
             }
           />
-          <Route
-            path="banners"
-            element={
-              <RequirePermission permission="banners.view">
-                <BannersPage />
-              </RequirePermission>
-            }
-          />
+          <Route path="banners" element={<Navigate to="/settings?section=hero" replace />} />
           <Route
             path="shipping-zones"
             element={

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star, Zap } from 'lucide-react';
 import Stars from '@/components/ui/Stars';
@@ -32,10 +33,16 @@ function Badge({ product }) {
 export default function ProductCard({ product, priority = false, className }) {
   const money = useMoney();
   const href = `/shop/${product.slug}`;
-  const { image } = product;
+  const { image, hoverImage } = product;
+  // The second image is only requested once a mouse first enters the card: no extra downloads on touch devices or for cards never hovered.
+  const [armed, setArmed] = useState(false);
+  const [hoverReady, setHoverReady] = useState(false);
+  const arm = (event) => {
+    if (event.pointerType === 'mouse') setArmed(true);
+  };
 
   return (
-    <article className={cn('sf-card group', !product.inStock && 'is-out', className)}>
+    <article className={cn('sf-card group', !product.inStock && 'is-out', className)} onPointerEnter={arm}>
       <Link to={href} className="sf-card__media" tabIndex={-1} aria-hidden="true">
         {image ? (
           <img
@@ -55,20 +62,35 @@ export default function ProductCard({ product, priority = false, className }) {
           </span>
         )}
 
+        {image && hoverImage && armed && (
+          <img
+            className={cn('sf-card__hover', hoverReady && 'is-ready')}
+            src={hoverImage.medium}
+            srcSet={`${hoverImage.thumb} 300w, ${hoverImage.medium} 800w`}
+            sizes="(min-width:1280px) 20vw, (min-width:768px) 33vw, 50vw"
+            alt=""
+            width="400"
+            height="400"
+            decoding="async"
+            aria-hidden="true"
+            onLoad={() => setHoverReady(true)}
+          />
+        )}
+
         <span className="sf-card__badge">
           <Badge product={product} />
         </span>
         {!product.inStock && <span className="sf-card__sold">Sold out</span>}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3">
         <Link to={href} className="sf-card__name">
           {product.name}
         </Link>
 
         {product.rating?.count > 0 && <Stars value={product.rating.average} count={product.rating.count} />}
 
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-0.5">
           <span className={cn('text-base font-extrabold sm:text-lg', product.flashActive ? 'text-danger' : 'text-accent-ink')}>
             {money(product.price)}
           </span>
@@ -94,10 +116,10 @@ export function ProductCardSkeleton() {
   return (
     <div className="sf-card" aria-hidden="true">
       <div className="aspect-square animate-pulse bg-sunken" />
-      <div className="space-y-2.5 p-3 sm:p-4">
+      <div className="space-y-2 p-2.5 sm:p-3">
         <div className="h-3.5 w-4/5 animate-pulse rounded bg-sunken" />
         <div className="h-3.5 w-2/5 animate-pulse rounded bg-sunken" />
-        <div className="h-9 animate-pulse rounded-control bg-sunken" />
+        <div className="h-9 animate-pulse rounded-[var(--sf-card-ctl)] bg-sunken" />
       </div>
     </div>
   );

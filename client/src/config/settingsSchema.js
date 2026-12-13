@@ -1,6 +1,7 @@
 import {
   Activity,
   Facebook,
+  GalleryHorizontal,
   Globe,
   Instagram,
   Megaphone,
@@ -310,11 +311,27 @@ export const SECTIONS = [
           }),
         ],
       },
+    ],
+  },
+
+  {
+    id: 'hero',
+    label: 'Hero & slider',
+    group: 'Store',
+    icon: GalleryHorizontal,
+    description: 'The home page hero: its slides and banners, its look and animation, and the text and buttons beside it.',
+    groups: [
+      {
+        id: 'hero-slides',
+        title: 'Slides & banners',
+        description: 'Add, edit, switch on or off and delete the home page sliders and side banners. Changes here save instantly, without the Save bar.',
+        keywords: 'slide slides slider banner banners side image mobile photo product reveal transparent png upload add',
+        custom: 'slides',
+      },
       {
         id: 'storefront-hero',
-        title: 'Hero slider',
-        description:
-          'Style, size and animation of the home page hero. Slides, product images and colours come from Banners (type “Slider”).',
+        title: 'Hero style & animation',
+        description: 'Style, size and animation of the hero. Slides, product images and colours come from “Slides & banners” above.',
         keywords: 'hero slider style width full container padding height gradient background reveal circle animation autoplay arrows dots',
         fields: [
           field('shop_hero_style', 'Hero style', 'select', {
@@ -410,7 +427,7 @@ export const SECTIONS = [
       {
         id: 'storefront-home',
         title: 'Home page',
-        description: 'Headline, buttons and the story section on the storefront home page. Banner images come from Banners.',
+        description: 'Headline and buttons of the hero (used when a slide has no text of its own), plus the story section on the home page.',
         keywords: 'hero headline title buttons story about brand points',
         fields: [
           field('shop_hero_title', 'Hero headline', 'text', {

@@ -11,7 +11,7 @@ const COLUMNS = {
 /** Responsive product grid with staggered reveal and skeletons while loading. */
 export default function ProductGrid({ products, loading = false, skeletons = 5, priorityCount = 0, columns = 'wide' }) {
   return (
-    <div className={`grid gap-3 sm:gap-4 lg:gap-5 ${COLUMNS[columns]}`}>
+    <div className={`grid gap-1.5 sm:gap-2 lg:gap-2.5 ${COLUMNS[columns]}`}>
       {loading
         ? Array.from({ length: skeletons }, (_, index) => <ProductCardSkeleton key={index} />)
         : products.map((product, index) => (

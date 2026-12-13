@@ -63,7 +63,7 @@
   --sf-font-sans: "Manrope", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --sf-font-display: var(--sf-font-sans);
 
-  --sf-bg: #f7f8fa;
+  --sf-bg: #ffffff;
   --sf-bg-image: none;
   --sf-surface: #ffffff;
   --sf-sunken: #f1f3f6;
@@ -128,8 +128,8 @@
 }
 
 [data-skin="caravan"] {
-  --sf-bg: #f6fafd;
-  --sf-bg-image: linear-gradient(180deg, color-mix(in oklab, var(--sf-accent-600) 9%, #f6fafd) 0, #f6fafd 30rem);
+  --sf-bg: #ffffff;
+  --sf-bg-image: none;
   --sf-surface: #ffffff;
   --sf-sunken: #edf4f9;
   --sf-ink: #0c2a3e;
@@ -156,10 +156,8 @@
 }
 
 [data-skin="glass"] {
-  --sf-bg: #f1f6fb;
-  --sf-bg-image:
-    radial-gradient(52rem 36rem at 6% -8%, color-mix(in oklab, var(--sf-accent-600) 26%, transparent), transparent 70%),
-    radial-gradient(44rem 32rem at 100% 2%, color-mix(in oklab, var(--sf-accent-2) 22%, transparent), transparent 70%);
+  --sf-bg: #ffffff;
+  --sf-bg-image: none;
   --sf-surface: rgb(255 255 255 / 0.62);
   --sf-sunken: rgb(255 255 255 / 0.4);
   --sf-ink: #0b2540;
@@ -301,7 +299,7 @@
 @layer components {
   .sf-container {
     width: 100%;
-    max-width: 80rem;
+    max-width: 90rem;
     margin-inline: auto;
     padding-inline: 1rem;
   }

@@ -41,7 +41,7 @@ export const QUICK_ACCESS = [
   { label: 'Categories', to: '/categories', can: 'categories.view', icon: Tag, tone: 'amber' },
   { label: 'Customers', to: '/customers', can: 'customers.view', icon: Users, tone: 'sky' },
   { label: 'Coupons', to: '/coupons', can: 'coupons.view', icon: Ticket, tone: 'pink' },
-  { label: 'Banners', to: '/banners', can: 'banners.view', icon: Image, tone: 'purple' },
+  { label: 'Hero & Sliders', to: '/settings?section=hero', can: 'settings.view', icon: Image, tone: 'purple' },
   { label: 'Shipping Zones', to: '/shipping-zones', can: 'shipping-zone.view', icon: Truck, tone: 'teal' },
   { label: 'Reviews', to: '/reviews', can: 'product-reviews.view', icon: Star, tone: 'amber' },
   { label: 'Analytics', to: '/analytics', can: 'dashboard.view', icon: BarChart3, tone: 'indigo' },

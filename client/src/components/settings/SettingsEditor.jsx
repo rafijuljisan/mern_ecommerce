@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SearchX, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import CarrybeeStores from '@/components/settings/CarrybeeStores';
 import CheckoutMatrix from '@/components/settings/CheckoutMatrix';
 import FieldRenderer from '@/components/settings/FieldRenderer';
+import HeroSlidesManager from '@/components/settings/HeroSlidesManager';
 import { AnnouncementPreview, OrderNumberPreview, SerpPreview } from '@/components/settings/Previews';
 import SaveBar from '@/components/settings/SaveBar';
 import SectionNav from '@/components/settings/SectionNav';
@@ -38,7 +40,7 @@ function PreviewBlock({ name, draft }) {
   );
 }
 
-function GroupView({ group, draft, errors, readOnly, setValue, setMany }) {
+function GroupFields({ group, draft, errors, readOnly, setValue, setMany }) {
   return (
     <SettingsGroup title={group.title} description={group.description}>
       {group.custom === 'theme' && (
@@ -74,10 +76,33 @@ function GroupView({ group, draft, errors, readOnly, setValue, setMany }) {
   );
 }
 
+/**
+ * One group card. The settings form locks its fields while saving or when the user cannot edit settings.
+ * The slides manager sits outside that lock: it saves through the banners API with the banners.* permissions.
+ */
+function GroupView({ locked, ...props }) {
+  if (props.group.custom === 'slides') {
+    return (
+      <SettingsGroup title={props.group.title} description={props.group.description}>
+        <HeroSlidesManager />
+      </SettingsGroup>
+    );
+  }
+
+  return (
+    <fieldset disabled={locked} className="min-w-0">
+      <GroupFields {...props} />
+    </fieldset>
+  );
+}
+
 export default function SettingsEditor({ initial, readOnly }) {
   const { draft, baseline, dirtyKeys, errors, saving, setValue, setMany, discard, save } = useSettingsEditor(initial);
 
-  const [activeId, setActiveId] = useState(SECTIONS[0].id);
+  // /settings?section=hero opens that section (the old /banners links and the dashboard shortcut use it).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('section');
+  const [activeId, setActiveId] = useState(SECTIONS.some((section) => section.id === requested) ? requested : SECTIONS[0].id);
   const [query, setQuery] = useState('');
 
   const searching = query.trim().length > 0;
@@ -203,10 +228,11 @@ export default function SettingsEditor({ initial, readOnly }) {
           onSelect={(id) => {
             setQuery('');
             setActiveId(id);
+            setSearchParams({ section: id }, { replace: true });
           }}
         />
 
-        <fieldset disabled={saving || readOnly} className="min-w-0 flex-1 space-y-8">
+        <div className="min-w-0 flex-1 space-y-8">
           {searching && visibleSections.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
               <SearchX className="mx-auto size-8 text-slate-300" aria-hidden="true" />
@@ -239,6 +265,7 @@ export default function SettingsEditor({ initial, readOnly }) {
                     draft={draft}
                     errors={errors}
                     readOnly={readOnly}
+                    locked={saving || readOnly}
                     setValue={setValue}
                     setMany={setMany}
                   />
@@ -246,7 +273,7 @@ export default function SettingsEditor({ initial, readOnly }) {
               </section>
             );
           })}
-        </fieldset>
+        </div>
       </div>
 
       {!readOnly && isDirty && <SaveBar count={dirtyKeys.length} saving={saving} onDiscard={discard} onSave={handleSave} />}

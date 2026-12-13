@@ -36,7 +36,10 @@ function categoryInfo(c) {
 
 /** Compact product for listings (home, shop, related). */
 export function presentCard(p, now = new Date()) {
-  const primary = primaryOf(presentImages(p.images));
+  const images = presentImages(p.images);
+  const primary = primaryOf(images);
+  // Second image for the hover swap: the first image after the primary, in the admin's sort order
+  const hover = images.find((i) => i !== primary && i.urls) ?? null;
   return {
     id: String(p._id),
     name: p.name,
@@ -49,6 +52,7 @@ export function presentCard(p, now = new Date()) {
     rating: { average: p.rating?.average ?? 0, count: p.rating?.count ?? 0 },
     image: primary?.urls ?? null,
     imageAlt: primary?.alt || p.name,
+    hoverImage: hover?.urls ?? null,
   };
 }
 

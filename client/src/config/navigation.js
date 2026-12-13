@@ -49,7 +49,6 @@ export const NAV = [
     icon: Megaphone,
     items: [
       { to: '/coupons', label: 'Coupons', can: 'coupons.view' },
-      { to: '/banners', label: 'Sliders & Banners', can: 'banners.view' },
       { to: '/finance/campaigns', label: 'Campaigns', can: 'finance_marketing.view' },
       { to: '/finance/ad-spend', label: 'Ad Spend', can: 'finance_marketing.view' },
       { to: '/facebook-events', label: 'Tracking Events', can: 'dashboard.view' },

@@ -234,13 +234,17 @@
   /* ------------------------------------------- product card ------------------------------------------- */
 
   .sf-card {
+    /* Compact curves, scaled from the theme radius so sharp / soft / round still apply */
+    --sf-card-r: calc(var(--sf-radius-card) * 0.6);
+    --sf-card-ctl: calc(var(--sf-radius-control) * 0.75);
+    --sf-card-tag: calc(var(--sf-radius-control) * 0.5);
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: var(--sf-surface);
     border: 1px solid var(--sf-line);
-    border-radius: var(--sf-radius-card);
+    border-radius: var(--sf-card-r);
     box-shadow: var(--sf-shadow-card);
     -webkit-backdrop-filter: blur(var(--sf-glass-blur)) saturate(150%);
     backdrop-filter: blur(var(--sf-glass-blur)) saturate(150%);
@@ -267,7 +271,7 @@
     color: var(--sf-accent-300);
     background: linear-gradient(145deg, var(--sf-accent-50), var(--sf-sunken));
   }
-  .sf-card__badge { position: absolute; left: 0.6rem; top: 0.6rem; }
+  .sf-card__badge { position: absolute; left: 0.5rem; top: 0.5rem; }
   .sf-card__sold {
     position: absolute;
     inset: auto 0 0 0;
@@ -280,7 +284,21 @@
     color: #ffffff;
     background: rgb(20 23 28 / 0.78);
   }
-  .sf-card.is-out .sf-card__media img { filter: grayscale(0.85); opacity: 0.7; }
+  .sf-card.is-out .sf-card__media img { filter: grayscale(0.85); }
+  .sf-card.is-out .sf-card__media img:not(.sf-card__hover) { opacity: 0.7; }
+
+  /* Second image: sits on top of the first and fades in on hover (mouse devices only) */
+  .sf-card__media .sf-card__hover {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .sf-card:hover .sf-card__media .sf-card__hover.is-ready { opacity: 1; }
+    .sf-card.is-out:hover .sf-card__media .sf-card__hover.is-ready { opacity: 0.7; }
+  }
   .sf-card__name {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -311,6 +329,11 @@
   }
   .sf-badge--hot { background: var(--sf-danger); color: #ffffff; }
   .sf-badge--soft { background: var(--sf-surface); color: var(--sf-ink); border: 1px solid var(--sf-line-strong); }
+
+  /* Compact details, scoped to product cards so buttons and badges elsewhere are untouched */
+  .sf-card .sf-btn { border-radius: var(--sf-card-ctl); }
+  .sf-card .sf-btn--sm { height: 2.25rem; padding-inline: 0.75rem; }
+  .sf-card .sf-badge { height: 1.25rem; padding-inline: 0.45rem; border-radius: var(--sf-card-tag); }
 
   /* ----------------------------------------- category tiles ----------------------------------------- */
 
