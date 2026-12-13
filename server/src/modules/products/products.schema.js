@@ -139,7 +139,9 @@ export const publicProductQuery = z.object({
   inStock: boolish.optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
-  sort: z.enum(['featured', 'newest', 'price_asc', 'price_desc', 'name']).default('featured'),
+  onSale: boolish.optional(), // discounted products only
+  minRating: z.coerce.number().min(0).max(5).optional(), // average rating of at least
+  sort: z.enum(['featured', 'newest', 'price_asc', 'price_desc', 'top_rated', 'ending_soon', 'name']).default('featured'),
 });
 
 export const slugParams = z.object({ slug: z.string().trim().min(1).max(255) });

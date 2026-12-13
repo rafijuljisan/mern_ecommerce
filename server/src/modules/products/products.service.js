@@ -19,6 +19,8 @@ const PUBLIC_SORT = {
   newest: { createdAt: -1, _id: 1 },
   price_asc: { sortPrice: 1, _id: 1 },
   price_desc: { sortPrice: -1, _id: 1 },
+  top_rated: { 'rating.average': -1, 'rating.count': -1, _id: 1 },
+  ending_soon: { 'flash.endsAt': 1, _id: 1 },
   name: { name: 1, _id: 1 },
 };
 
@@ -54,6 +56,7 @@ export async function publicList(q) {
   const match = { ...LIVE };
   if (q.tag) match.tags = q.tag;
   if (q.featured !== undefined) match.isFeatured = q.featured;
+  if (q.minRating !== undefined) match['rating.average'] = { $gte: q.minRating };
   if (and.length) match.$and = and;
 
   // Price filters/sorting use the discount (or base) price; flash prices are not considered here.
@@ -65,6 +68,7 @@ export async function publicList(q) {
     { $match: match },
     { $addFields: { sortPrice: { $ifNull: ['$discountPrice', '$basePrice'] } } },
     ...(Object.keys(priceMatch).length ? [{ $match: { sortPrice: priceMatch } }] : []),
+    ...(q.onSale ? [{ $match: { $expr: { $lt: ['$sortPrice', '$basePrice'] } } }] : []),
     { $sort: PUBLIC_SORT[q.sort] },
     {
       $facet: {
