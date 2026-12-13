@@ -1,0 +1,460 @@
+/* ==========================================================================================
+   Hero: width / padding / height wrapper (classic and reveal) and the product reveal slider.
+   Tokens only (--sf-*), so every skin and mode keeps working. Loaded after store.css.
+   ========================================================================================== */
+
+@layer components {
+  /* ------------------------------------ wrapper (width, padding, height) ------------------------------------ */
+
+  .sf-hero-wrap {
+    --hero-gutter: 1rem;
+    --hero-pad: clamp(1rem, 2.5vw, 1.75rem);
+    --hero-min: 32rem;
+    width: 100%;
+    max-width: calc(var(--hero-max, 80rem) + var(--hero-gutter) * 2);
+    margin-inline: auto;
+    padding: 1rem var(--hero-gutter) 0;
+  }
+  @media (min-width: 640px) {
+    .sf-hero-wrap { padding-top: 1.5rem; }
+  }
+
+  .sf-hero-wrap[data-pad="none"] { --hero-pad: 0px; }
+  .sf-hero-wrap[data-pad="compact"] { --hero-pad: clamp(1rem, 2.5vw, 1.75rem); }
+  .sf-hero-wrap[data-pad="comfortable"] { --hero-pad: clamp(1.25rem, 3.5vw, 2.75rem); }
+  .sf-hero-wrap[data-pad="spacious"] { --hero-pad: clamp(1.5rem, 5vw, 4rem); }
+
+  .sf-hero-wrap[data-height="compact"] { --hero-min: 26rem; }
+  .sf-hero-wrap[data-height="medium"] { --hero-min: 32rem; }
+  .sf-hero-wrap[data-height="tall"] { --hero-min: 38rem; }
+  .sf-hero-wrap[data-height="screen"] { --hero-min: max(28rem, min(100svh - 7rem, 56rem)); }
+
+  /* Full width: edge to edge, no gutter, no card. Inner content stops growing past 100rem. */
+  .sf-hero-wrap[data-full="true"] { max-width: none; padding: 0; }
+  .sf-hero-wrap[data-full="true"] :is(.sf-hero, .sf-rvhero) {
+    padding-inline: max(1rem, var(--hero-pad), calc((100% - 100rem) / 2));
+  }
+
+  /* No card look (or full width): drop the rounded corners, border and shadow. */
+  .sf-hero-wrap:is([data-card="false"], [data-full="true"]) :is(.sf-hero, .sf-rvhero) {
+    border-radius: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  /* The classic hero reads the same options. */
+  .sf-hero-wrap .sf-hero { padding: var(--hero-pad); }
+  @media (min-width: 768px) {
+    .sf-hero-wrap .sf-hero { min-height: var(--hero-min); }
+  }
+
+  /* ------------------------------------------- reveal hero ------------------------------------------- */
+
+  .sf-rvhero {
+    --rv-ink: var(--sf-ink);
+    --rv-soft: var(--sf-ink-soft);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: center;
+    grid-template-areas: "copy" "stage" "controls";
+    padding: var(--hero-pad);
+    color: var(--rv-ink);
+    background: var(--sf-surface);
+    border: 1px solid var(--sf-line);
+    border-radius: calc(var(--sf-radius-card) + 8px);
+    box-shadow: var(--sf-shadow-card);
+  }
+  @media (min-width: 768px) {
+    .sf-rvhero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      grid-template-rows: 1fr auto;
+      grid-template-areas: "copy stage" "controls stage";
+      min-height: var(--hero-min);
+    }
+  }
+
+  /* Backgrounds that follow each slide's colours. --c1 / --c2 come from the slide (see HeroReveal). */
+  .sf-rv-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    pointer-events: none;
+  }
+  .sf-rv-bg.is-active { opacity: 1; }
+
+  /* Shared by the auto backgrounds: ::before holds the drifting colour blobs, ::after a fine film grain. */
+  .sf-rv-bg::before,
+  .sf-rv-bg::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .sf-rv-bg::before {
+    inset: -12%;
+    filter: blur(26px) saturate(1.2);
+    will-change: transform;
+    animation: sf-rv-drift 24s ease-in-out infinite alternate;
+  }
+  .sf-rv-bg::after {
+    inset: 0;
+    background-size: 160px 160px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
+  @keyframes sf-rv-drift {
+    from { transform: translate3d(-2%, 1%, 0) scale(1); }
+    to { transform: translate3d(2%, -2%, 0) scale(1.08); }
+  }
+  @media (max-width: 767px) {
+    .sf-rv-bg::before { filter: blur(18px); animation: none; }
+  }
+
+  /* Light: a tinted base with soft aurora blobs. */
+  .sf-rvhero[data-bg="auto_light"] .sf-rv-bg {
+    background: linear-gradient(135deg,
+      color-mix(in oklab, var(--c1, var(--sf-accent-500)) 9%, var(--sf-surface)),
+      color-mix(in oklab, var(--c2, var(--sf-accent-2)) 20%, var(--sf-surface)));
+  }
+  .sf-rvhero[data-bg="auto_light"] .sf-rv-bg::before {
+    background:
+      radial-gradient(38% 54% at 80% 44%, color-mix(in oklab, var(--c1, var(--sf-accent-500)) 46%, transparent), transparent 72%),
+      radial-gradient(30% 42% at 94% 96%, color-mix(in oklab, var(--c2, var(--sf-accent-2)) 55%, transparent), transparent 72%),
+      radial-gradient(34% 44% at 56% 4%, color-mix(in oklab, var(--c2, var(--sf-accent-2)) 34%, transparent), transparent 72%),
+      radial-gradient(28% 40% at 2% 104%, color-mix(in oklab, var(--c1, var(--sf-accent-500)) 26%, transparent), transparent 72%);
+  }
+  .sf-rvhero[data-bg="auto_light"] .sf-rv-bg::after { mix-blend-mode: multiply; opacity: 0.07; }
+
+  .sf-rvhero[data-bg="auto_deep"] {
+    --rv-ink: #ffffff;
+    --rv-soft: rgb(255 255 255 / 0.82);
+    border-color: transparent;
+  }
+  /* Deep: a near-black base with glowing blobs. */
+  .sf-rvhero[data-bg="auto_deep"] .sf-rv-bg {
+    background: linear-gradient(135deg,
+      color-mix(in oklab, var(--c1, var(--sf-accent-500)) 40%, #05070a),
+      color-mix(in oklab, var(--c2, var(--sf-accent-2)) 30%, #05070a));
+  }
+  .sf-rvhero[data-bg="auto_deep"] .sf-rv-bg::before {
+    background:
+      radial-gradient(40% 56% at 80% 44%, color-mix(in oklab, var(--c1, var(--sf-accent-500)) 78%, transparent), transparent 72%),
+      radial-gradient(32% 44% at 94% 96%, color-mix(in oklab, var(--c2, var(--sf-accent-2)) 70%, transparent), transparent 72%),
+      radial-gradient(34% 44% at 54% 0%, color-mix(in oklab, var(--c2, var(--sf-accent-2)) 40%, transparent), transparent 72%),
+      radial-gradient(30% 42% at 0% 100%, color-mix(in oklab, var(--c1, var(--sf-accent-500)) 36%, transparent), transparent 72%);
+  }
+  .sf-rvhero[data-bg="auto_deep"] .sf-rv-bg::after { mix-blend-mode: soft-light; opacity: 0.22; }
+  .sf-rvhero[data-bg="auto_deep"] .sf-btn--primary { background: #ffffff; color: #14171c; box-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.5); }
+  .sf-rvhero[data-bg="auto_deep"] .sf-btn--primary:hover { background: #f1f3f5; }
+  .sf-rvhero[data-bg="auto_deep"] .sf-btn--ghost { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.4); color: #ffffff; }
+
+  /* Theme gradient: the same look as the classic hero, per skin. */
+  .sf-rvhero[data-bg="theme"] {
+    background:
+      radial-gradient(40rem 22rem at 100% -10%, color-mix(in oklab, var(--sf-accent-500) 18%, transparent), transparent 70%),
+      linear-gradient(135deg, var(--sf-accent-50), var(--sf-surface) 58%);
+  }
+  [data-skin="caravan"] .sf-rvhero[data-bg="theme"] {
+    --rv-ink: #ffffff;
+    --rv-soft: rgb(255 255 255 / 0.8);
+    border-color: transparent;
+    background:
+      radial-gradient(46rem 24rem at 92% -12%, color-mix(in oklab, var(--sf-accent-400) 45%, transparent), transparent 70%),
+      radial-gradient(30rem 20rem at -5% 110%, color-mix(in oklab, var(--sf-accent-2) 30%, transparent), transparent 70%),
+      linear-gradient(135deg, var(--sf-accent-900), var(--sf-accent-700));
+  }
+  [data-skin="caravan"] .sf-rvhero[data-bg="theme"] .sf-btn--primary { background: #ffffff; color: var(--sf-accent-900); box-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.5); }
+  [data-skin="caravan"] .sf-rvhero[data-bg="theme"] .sf-btn--ghost { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.4); color: #ffffff; }
+  [data-skin="glass"] .sf-rvhero[data-bg="theme"] {
+    background:
+      radial-gradient(34rem 20rem at 8% 0%, color-mix(in oklab, var(--sf-accent-600) 30%, transparent), transparent 70%),
+      radial-gradient(30rem 18rem at 100% 100%, color-mix(in oklab, var(--sf-accent-2) 28%, transparent), transparent 70%),
+      var(--sf-surface);
+  }
+
+  /* ---------------------------------------------- copy ---------------------------------------------- */
+
+  .sf-rv-copy { grid-area: copy; display: grid; align-self: center; min-width: 0; }
+  .sf-rv-text {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+  }
+  .sf-rv-text.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.7s ease 0.35s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s, visibility 0s;
+  }
+  .sf-rv-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding-inline: 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--rv-ink) 18%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--rv-ink) 6%, transparent);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .sf-rv-title {
+    font-size: clamp(2rem, 5.2vw, 3.6rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .sf-rv-p { max-width: 34rem; font-size: 1.0625rem; line-height: 1.65; color: var(--rv-soft); }
+
+  /* --------------------------------------------- controls --------------------------------------------- */
+
+  .sf-rv-controls { grid-area: controls; display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+  @media (min-width: 768px) {
+    .sf-rv-controls { justify-content: flex-start; align-self: end; }
+  }
+  .sf-rv-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--rv-ink) 24%, transparent);
+    background: color-mix(in oklab, var(--rv-ink) 7%, transparent);
+    color: var(--rv-ink);
+    transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+  }
+  .sf-rv-arrow:hover { transform: scale(1.08); background: color-mix(in oklab, var(--rv-ink) 14%, transparent); }
+  .sf-rv-dots { display: flex; align-items: center; gap: 0.4rem; }
+  .sf-rv-dots button {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--rv-ink) 32%, transparent);
+    transition: width 0.3s, background-color 0.3s;
+  }
+  .sf-rv-dots button.is-on { width: 1.75rem; background: var(--rv-ink); }
+
+  /* --------------------------------------------- stage --------------------------------------------- */
+
+  /* A square stage. Everything inside is sized in cqw (1% of the stage width) so it scales as one piece. */
+  .sf-rv-stage {
+    grid-area: stage;
+    position: relative;
+    container-type: inline-size;
+    width: min(100%, 42rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  /* Soft halo behind the product (no hard edge). ::after is a pool of light on the floor, ::before the sparkles. */
+  .sf-rvhero { --rv-spark: color-mix(in oklab, var(--sf-accent-500) 60%, #ffffff); }
+  .sf-rvhero[data-bg="auto_deep"],
+  [data-skin="caravan"] .sf-rvhero[data-bg="theme"] { --rv-spark: #ffffff; }
+
+  .sf-rv-disc {
+    --rv-halo: rgb(255 255 255 / 0.9);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 104cqw;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    background: radial-gradient(
+      closest-side,
+      var(--rv-halo),
+      color-mix(in oklab, var(--c1, var(--sf-accent-300)) 30%, transparent) 46%,
+      transparent 70%
+    );
+  }
+  .sf-rvhero[data-bg="auto_deep"] .sf-rv-disc {
+    --rv-halo: color-mix(in oklab, color-mix(in oklab, var(--c1, var(--sf-accent-400)) 55%, #ffffff) 70%, transparent);
+  }
+  .sf-rv-disc::before,
+  .sf-rv-disc::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .sf-rv-disc::before {
+    inset: 0;
+    background:
+      radial-gradient(circle at 16% 32%, var(--rv-spark) 0 0.45cqw, transparent 0.7cqw),
+      radial-gradient(circle at 87% 24%, var(--rv-spark) 0 0.3cqw, transparent 0.55cqw),
+      radial-gradient(circle at 80% 78%, var(--rv-spark) 0 0.4cqw, transparent 0.65cqw),
+      radial-gradient(circle at 21% 74%, var(--rv-spark) 0 0.3cqw, transparent 0.55cqw);
+    animation: sf-rv-twinkle 5s ease-in-out infinite alternate;
+  }
+  .sf-rv-disc::after {
+    left: 50%;
+    top: 83%;
+    width: 66%;
+    height: 11%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--c2, var(--sf-accent-600)) 55%, transparent), transparent);
+    filter: blur(8px);
+  }
+  @keyframes sf-rv-twinkle {
+    from { opacity: 0.25; }
+    to { opacity: 0.95; }
+  }
+  .sf-rv-disc.is-active { opacity: 1; }
+  .sf-rvhero[data-bg="theme"] .sf-rv-disc { opacity: 1; --c1: var(--sf-accent-400); --c2: var(--sf-accent-700); }
+  .sf-rvhero[data-bg="theme"] .sf-rv-disc:not(:first-of-type) { display: none; }
+
+  /* Fine orbit lines: hairline rings that fade out in places, with a bead travelling on each. */
+  .sf-rv-ring,
+  .sf-rv-ring::before,
+  .sf-rv-ring::after {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .sf-rv-ring {
+    left: 50%;
+    top: 50%;
+    width: 84cqw;
+    aspect-ratio: 1;
+    margin: -42cqw 0 0 -42cqw;
+    border: 1px solid color-mix(in oklab, var(--rv-ink) 22%, transparent);
+    background: radial-gradient(circle at 50% 0.4cqw, var(--rv-spark) 0 0.55cqw, transparent 0.8cqw);
+    -webkit-mask-image: linear-gradient(150deg, #000 0%, transparent 38%, transparent 62%, #000 100%);
+    mask-image: linear-gradient(150deg, #000 0%, transparent 38%, transparent 62%, #000 100%);
+    animation: sf-spin 70s linear infinite;
+  }
+  .sf-rv-ring::before {
+    content: "";
+    inset: -7cqw;
+    border: 1px solid color-mix(in oklab, var(--rv-ink) 12%, transparent);
+    background: radial-gradient(circle at 50% calc(100% - 0.4cqw), var(--rv-spark) 0 0.4cqw, transparent 0.65cqw);
+    animation: sf-spin 110s linear infinite reverse;
+  }
+  .sf-rv-ring::after {
+    content: "";
+    inset: 9cqw;
+    border: 1px dashed color-mix(in oklab, var(--rv-ink) 14%, transparent);
+    animation: sf-spin 90s linear infinite;
+  }
+
+  /*
+   * Orbit. Every item is a 0×0 "arm" whose origin is the orbit centre, placed below the disc centre.
+   * The product sits at the far end of the arm. Rotating the arm by 0° puts the product at the top of the
+   * circle (on the disc); +120° puts it at the bottom right, -120° at the bottom left. The product is
+   * counter-rotated by the same angle so it always stays upright.
+   */
+  .sf-rv-item {
+    --rv-r: 56cqw;
+    --rv-pw: 72cqw;
+    position: absolute;
+    left: 50%;
+    top: calc(50cqw + var(--rv-r));
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sf-rv-prod {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--rv-pw);
+    height: var(--rv-pw);
+    margin: calc(var(--rv-r) * -1 - var(--rv-pw) / 2) 0 0 calc(var(--rv-pw) / -2);
+  }
+  .sf-rv-float, .sf-rv-link, .sf-rv-prod picture { display: block; width: 100%; height: 100%; }
+  .sf-rv-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 2.4cqw 2.4cqw rgb(0 0 0 / 0.22));
+  }
+
+  .sf-rv-shadow {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -1.5%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.4), transparent);
+    filter: blur(4px);
+  }
+  .sf-rvhero[data-shadow="false"] .sf-rv-shadow { display: none; }
+
+  /* The product at the top: sweeps in from the bottom right. */
+  .sf-rv-item.is-active {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+    animation: sf-rv-arm-in 1.25s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  }
+  .sf-rv-item.is-active .sf-rv-prod { animation: sf-rv-prod-in 1.25s cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+
+  /* The product that was at the top: goes down and away to the bottom left. */
+  .sf-rv-item.is-leaving {
+    visibility: visible;
+    z-index: 1;
+    animation: sf-rv-arm-out 0.95s cubic-bezier(0.55, 0, 0.8, 0.4) both;
+  }
+  .sf-rv-item.is-leaving .sf-rv-prod { animation: sf-rv-prod-out 0.95s cubic-bezier(0.55, 0, 0.8, 0.4) both; }
+
+  /* Idle motion once it has settled: a slow float, with the floor shadow breathing in sync. */
+  .sf-rv-item.is-active .sf-rv-float { animation: sf-rv-float 6s ease-in-out 1.25s infinite; }
+  .sf-rv-item.is-active .sf-rv-shadow { animation: sf-rv-shadow 6s ease-in-out 1.25s infinite; }
+
+  @keyframes sf-rv-arm-in {
+    from { opacity: 0; transform: rotate(120deg); }
+    35% { opacity: 1; }
+    to { opacity: 1; transform: rotate(0deg); }
+  }
+  @keyframes sf-rv-prod-in {
+    from { transform: rotate(-120deg) scale(0.9); }
+    to { transform: rotate(0deg) scale(1); }
+  }
+  @keyframes sf-rv-arm-out {
+    from { opacity: 1; transform: rotate(0deg); }
+    55% { opacity: 1; }
+    to { opacity: 0; transform: rotate(-120deg); }
+  }
+  @keyframes sf-rv-prod-out {
+    from { transform: rotate(0deg) scale(1); }
+    to { transform: rotate(120deg) scale(0.92); }
+  }
+  @keyframes sf-rv-float { 50% { transform: translateY(-2.2cqw); } }
+  @keyframes sf-rv-shadow { 50% { transform: scale(0.84); opacity: 0.6; } }
+
+  /* Fade and rise: no orbit, the product just appears on the disc. */
+  .sf-rvhero[data-reveal="fade"] .sf-rv-item { --rv-r: 0px; }
+  .sf-rvhero[data-reveal="fade"] .sf-rv-item.is-active { animation-name: sf-rv-fade-in; animation-duration: 0.9s; }
+  .sf-rvhero[data-reveal="fade"] .sf-rv-item.is-leaving { animation-name: sf-rv-fade-out; animation-duration: 0.6s; }
+  .sf-rvhero[data-reveal="fade"] .sf-rv-item.is-active .sf-rv-prod,
+  .sf-rvhero[data-reveal="fade"] .sf-rv-item.is-leaving .sf-rv-prod { animation: none; }
+  @keyframes sf-rv-fade-in {
+    from { opacity: 0; transform: translateY(8cqw) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sf-rv-fade-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(4cqw) scale(0.97); }
+  }
+}

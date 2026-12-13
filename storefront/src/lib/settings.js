@@ -19,6 +19,12 @@ const int = (value, fallback, min, max) => {
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 };
 
+/** A text setting that must be one of `allowed`; anything else (or missing) falls back. */
+const pick = (value, allowed, fallback) => {
+  const text = str(value).toLowerCase();
+  return allowed.includes(text) ? text : fallback;
+};
+
 const amount = (value) => {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number : 0;
@@ -61,6 +67,18 @@ export function normalizeSettings(raw = {}) {
       text: str(raw.shop_hero_text),
       primaryLabel: str(raw.shop_hero_btn_primary, 'Shop now'),
       secondaryLabel: str(raw.shop_hero_btn_secondary),
+      style: pick(raw.shop_hero_style, ['classic', 'reveal'], 'classic'),
+      width: pick(raw.shop_hero_width, ['default', '1200', '1360', '1440', '1600', 'full', 'custom'], 'default'),
+      widthCustom: int(raw.shop_hero_width_custom, 1200, 600, 2400),
+      padding: pick(raw.shop_hero_padding, ['none', 'compact', 'comfortable', 'spacious'], 'compact'),
+      height: pick(raw.shop_hero_height, ['compact', 'medium', 'tall', 'screen'], 'medium'),
+      card: bool(raw.shop_hero_card, true),
+      background: pick(raw.shop_hero_bg, ['auto_light', 'auto_deep', 'theme'], 'auto_light'),
+      reveal: pick(raw.shop_hero_reveal, ['circle', 'fade'], 'circle'),
+      shadow: bool(raw.shop_hero_shadow, true),
+      interval: int(raw.shop_hero_interval, 6, 3, 15),
+      arrows: bool(raw.shop_hero_arrows, true),
+      dots: bool(raw.shop_hero_dots, true),
     },
     story: {
       title: str(raw.shop_story_title),

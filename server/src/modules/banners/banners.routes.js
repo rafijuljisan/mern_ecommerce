@@ -5,11 +5,26 @@ import { requirePermission } from '../../middleware/auth.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { createCrud } from '../../utils/crudFactory.js';
 import { withId } from '../../utils/serialize.js';
-import { deleteImages, imageUrls } from '../../services/imageService.js';
+import { deleteImages, extractPalette, imageUrls } from '../../services/imageService.js';
 import { idParams, listQuery } from '../../validators/common.js';
 import { createBannerSchema, publicBannerQuery, updateBannerSchema } from './banners.schema.js';
 
 const serialize = (b) => ({ ...b, imageUrls: imageUrls(b.image), mobileImageUrls: imageUrls(b.mobileImage) });
+
+/** Recomputes the auto colours when the image changes (and backfills banners saved before this existed). */
+async function beforeSave(body, existing) {
+  const data = { ...body };
+  const imageChanged = data.image !== undefined && data.image !== existing?.image;
+  const needsBackfill = Boolean(existing) && !existing.autoColorA;
+
+  if (imageChanged || needsBackfill) {
+    const palette = await extractPalette(data.image ?? existing?.image);
+    data.autoColorA = palette?.primary ?? null;
+    data.autoColorB = palette?.secondary ?? null;
+  }
+
+  return data;
+}
 
 const crud = createCrud({
   Model: Banner,
@@ -18,6 +33,7 @@ const crud = createCrud({
   filterFields: ['bannerType'],
   sortFields: ['sortOrder', 'createdAt', 'title'],
   serialize,
+  beforeSave,
   afterDelete: (doc) => deleteImages([doc.image, doc.mobileImage]),
   afterUpdate: (before, after) =>
     deleteImages([before.image, before.mobileImage].filter((f) => f && f !== after.image && f !== after.mobileImage)),

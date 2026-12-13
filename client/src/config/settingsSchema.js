@@ -311,6 +311,103 @@ export const SECTIONS = [
         ],
       },
       {
+        id: 'storefront-hero',
+        title: 'Hero slider',
+        description:
+          'Style, size and animation of the home page hero. Slides, product images and colours come from Banners (type “Slider”).',
+        keywords: 'hero slider style width full container padding height gradient background reveal circle animation autoplay arrows dots',
+        fields: [
+          field('shop_hero_style', 'Hero style', 'select', {
+            default: 'classic',
+            public: true,
+            options: [
+              { value: 'classic', label: 'Classic banner slider (photo banners)' },
+              { value: 'reveal', label: 'Product reveal (transparent PNG products)' },
+            ],
+            description: 'Product reveal needs transparent PNG images in the banners.',
+          }),
+          field('shop_hero_width', 'Hero width', 'select', {
+            default: 'default',
+            public: true,
+            options: [
+              { value: 'default', label: 'Site default (1280px)' },
+              { value: '1200', label: '1200px' },
+              { value: '1360', label: '1360px' },
+              { value: '1440', label: '1440px' },
+              { value: '1600', label: '1600px' },
+              { value: 'full', label: 'Full width (edge to edge)' },
+              { value: 'custom', label: 'Custom…' },
+            ],
+            description: 'Applies to the hero only, not the header or the rest of the page.',
+          }),
+          field('shop_hero_width_custom', 'Custom width', 'number', {
+            default: '1200',
+            public: true,
+            min: 600,
+            integer: true,
+            description: 'Pixels (600 to 2400). Used only when Hero width is “Custom”.',
+          }),
+          field('shop_hero_padding', 'Inner padding', 'select', {
+            default: 'compact',
+            public: true,
+            options: [
+              { value: 'none', label: 'None' },
+              { value: 'compact', label: 'Compact' },
+              { value: 'comfortable', label: 'Comfortable' },
+              { value: 'spacious', label: 'Spacious' },
+            ],
+          }),
+          field('shop_hero_height', 'Hero height', 'select', {
+            default: 'medium',
+            public: true,
+            options: [
+              { value: 'compact', label: 'Compact (about 420px)' },
+              { value: 'medium', label: 'Medium (about 520px)' },
+              { value: 'tall', label: 'Tall (about 620px)' },
+              { value: 'screen', label: 'Fill the screen' },
+            ],
+          }),
+          field('shop_hero_card', 'Card look', 'switch', {
+            default: true,
+            public: true,
+            description: 'Rounded corners, border and shadow. Ignored when the width is Full width.',
+          }),
+          field('shop_hero_bg', 'Background', 'select', {
+            default: 'auto_light',
+            public: true,
+            options: [
+              { value: 'auto_light', label: 'Auto from product colours, light' },
+              { value: 'auto_deep', label: 'Auto from product colours, deep' },
+              { value: 'theme', label: 'Theme gradient (ignore product colours)' },
+            ],
+            description: 'Product reveal only. Colours can be overridden per slide in Banners.',
+          }),
+          field('shop_hero_reveal', 'Reveal effect', 'select', {
+            default: 'circle',
+            public: true,
+            options: [
+              { value: 'circle', label: 'Circular sweep (bottom right to bottom left)' },
+              { value: 'fade', label: 'Fade and rise' },
+            ],
+          }),
+          field('shop_hero_shadow', 'Floor shadow', 'switch', {
+            default: true,
+            public: true,
+            description: 'A soft shadow under each product so it looks grounded.',
+          }),
+          field('shop_hero_interval', 'Autoplay speed', 'range', {
+            default: '6',
+            min: 3,
+            max: 15,
+            unit: 's',
+            integer: true,
+            public: true,
+          }),
+          field('shop_hero_arrows', 'Show arrows', 'switch', { default: true, public: true }),
+          field('shop_hero_dots', 'Show dots', 'switch', { default: true, public: true }),
+        ],
+      },
+      {
         id: 'storefront-home',
         title: 'Home page',
         description: 'Headline, buttons and the story section on the storefront home page. Banner images come from Banners.',
