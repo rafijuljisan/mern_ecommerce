@@ -45,7 +45,14 @@ adminRoutes.post(
     let saved;
     try {
       saved = await saveImage(upload.buffer, folder);
-    } catch {
+    } catch (error) {
+      console.error('[products/images] saveImage failed:', {
+        name: upload.originalname,
+        mimetype: upload.mimetype,
+        bytes: upload.size,
+        head: upload.buffer.subarray(0, 12).toString('hex'),
+        error: error.stack || error.message,
+      });
       throw new ApiError(422, 'That file could not be read as an image');
     }
 

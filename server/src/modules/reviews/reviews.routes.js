@@ -15,6 +15,8 @@ import {
   updateReviewSchema,
 } from './reviews.schema.js';
 import * as service from './reviews.service.js';
+import { ProductReview } from '../../models/ProductReview.js';
+import { presentPublicReview } from './reviews.presenter.js';
 
 /* --------------------------------- storefront --------------------------------- */
 // Mounted at /api/products, next to the product routes:
@@ -30,6 +32,21 @@ const submitLimiter = rateLimit({
 });
 
 export const publicRoutes = Router();
+
+// GET /api/products/reviews/featured?limit=3: latest 4-5 star approved reviews with text, for the home page.
+publicRoutes.get(
+  '/reviews/featured',
+  asyncHandler(async (req, res) => {
+    const limit = Math.min(12, Math.max(1, Math.trunc(Number(req.query.limit)) || 3));
+
+    const rows = await ProductReview.find({ isApproved: true, rating: { $gte: 4 }, body: { $nin: [null, ''] } })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+
+    res.json({ success: true, data: rows.map(presentPublicReview) });
+  })
+);
 
 publicRoutes.get(
   '/:slug/reviews',

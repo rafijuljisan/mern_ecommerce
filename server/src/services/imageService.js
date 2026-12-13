@@ -19,7 +19,17 @@ export async function saveImage(buffer, folder = 'misc') {
   await fs.mkdir(dir, { recursive: true });
 
   const base = sharp(buffer, { failOn: 'error' }).rotate(); // rotate() applies EXIF orientation
-  const meta = await base.metadata();
+  let meta;
+  try {
+    meta = await base.metadata();
+  } catch (error) {
+    console.error('[imageService] sharp could not read upload:', {
+      bytes: buffer?.length ?? 0,
+      head: buffer ? buffer.subarray(0, 12).toString('hex') : null,
+      message: error.message,
+    });
+    throw error;
+  }
 
   await Promise.all(
     Object.entries(SIZES).map(([name, width]) =>

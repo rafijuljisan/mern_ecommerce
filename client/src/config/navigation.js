@@ -3,6 +3,7 @@ import {
   Landmark,
   PhoneMissed,
   LayoutDashboard,
+  ChartNoAxesCombined,
   Megaphone,
   MessagesSquare,
   Package,
@@ -22,6 +23,7 @@ import {
 export const NAV = [
   { type: 'heading', label: 'Main' },
   { type: 'link', to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, can: 'dashboard.view' },
+  { type: 'link', to: '/analytics', label: 'Analytics', icon: ChartNoAxesCombined, can: 'dashboard.view' },
   { type: 'link', to: '/orders', label: 'Orders', icon: ShoppingCart, can: 'orders.view' },
   { type: 'link', to: '/order-confirmations', label: 'Order Confirmations', icon: ClipboardCheck, can: 'orders.confirmations' },
   { type: 'link', to: '/incomplete-orders', label: 'Incomplete Orders', icon: PhoneMissed, can: 'orders.view' },

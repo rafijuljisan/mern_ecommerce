@@ -127,7 +127,7 @@ export default function FoundationPage() {
   const active = DEV ? resolveLook(settings.appearance, override) : look;
 
   return (
-    <main className="sf-container space-y-8 py-10 sm:py-14">
+    <div className="sf-container space-y-8 py-10 sm:py-14">
       <header className="flex flex-wrap items-center gap-4">
         {logoUrl ? (
           <img src={logoUrl} alt={name} className="h-10 w-auto" />
@@ -233,6 +233,6 @@ export default function FoundationPage() {
       </section>
 
       {DEV && <Playground override={override} onChange={setOverride} onReset={() => setOverride({})} />}
-    </main>
+    </div>
   );
 }

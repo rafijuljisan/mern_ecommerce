@@ -1,0 +1,104 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Star, Zap } from 'lucide-react';
+import Stars from '@/components/ui/Stars';
+import useMoney from '@/hooks/useMoney';
+import { cn } from '@/lib/utils';
+
+function Badge({ product }) {
+  if (product.flashActive) {
+    return (
+      <span className="sf-badge sf-badge--hot">
+        <Zap className="size-3" aria-hidden="true" />
+        {product.discountPercent > 0 ? `${product.discountPercent}% off` : 'Flash'}
+      </span>
+    );
+  }
+  if (product.discountPercent > 0) return <span className="sf-badge">−{product.discountPercent}%</span>;
+  if (product.isFeatured) {
+    return (
+      <span className="sf-badge sf-badge--soft">
+        <Star className="size-3 fill-current" aria-hidden="true" />
+        Featured
+      </span>
+    );
+  }
+  return null;
+}
+
+/**
+ * Storefront product card. `product` is a card payload from GET /api/products.
+ * Cart quick-add is wired in with the cart step; until then the button opens the product page.
+ */
+export default function ProductCard({ product, priority = false, className }) {
+  const money = useMoney();
+  const href = `/shop/${product.slug}`;
+  const { image } = product;
+
+  return (
+    <article className={cn('sf-card group', !product.inStock && 'is-out', className)}>
+      <Link to={href} className="sf-card__media" tabIndex={-1} aria-hidden="true">
+        {image ? (
+          <img
+            src={image.medium}
+            srcSet={`${image.thumb} 300w, ${image.medium} 800w`}
+            sizes="(min-width:1280px) 20vw, (min-width:768px) 33vw, 50vw"
+            alt={product.imageAlt || product.name}
+            width="400"
+            height="400"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            decoding="async"
+          />
+        ) : (
+          <span className="sf-card__ph" aria-hidden="true">
+            {product.name.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+
+        <span className="sf-card__badge">
+          <Badge product={product} />
+        </span>
+        {!product.inStock && <span className="sf-card__sold">Sold out</span>}
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+        <Link to={href} className="sf-card__name">
+          {product.name}
+        </Link>
+
+        {product.rating?.count > 0 && <Stars value={product.rating.average} count={product.rating.count} />}
+
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
+          <span className={cn('text-base font-extrabold sm:text-lg', product.flashActive ? 'text-danger' : 'text-accent-ink')}>
+            {money(product.price)}
+          </span>
+          {product.comparePrice && <s className="text-xs text-ink-faint sm:text-sm">{money(product.comparePrice)}</s>}
+        </div>
+
+        {product.inStock ? (
+          <Link to={href} className="sf-btn sf-btn--primary sf-btn--sm sf-btn--block">
+            Order now
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        ) : (
+          <span className="sf-btn sf-btn--sm sf-btn--block sf-btn--off" aria-disabled="true">
+            Sold out
+          </span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="sf-card" aria-hidden="true">
+      <div className="aspect-square animate-pulse bg-sunken" />
+      <div className="space-y-2.5 p-3 sm:p-4">
+        <div className="h-3.5 w-4/5 animate-pulse rounded bg-sunken" />
+        <div className="h-3.5 w-2/5 animate-pulse rounded bg-sunken" />
+        <div className="h-9 animate-pulse rounded-control bg-sunken" />
+      </div>
+    </div>
+  );
+}

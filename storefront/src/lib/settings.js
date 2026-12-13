@@ -56,6 +56,29 @@ export function normalizeSettings(raw = {}) {
       font: str(raw.shop_font, 'preset'),
       radius: str(raw.shop_radius, 'preset'),
     },
+    hero: {
+      title: str(raw.shop_hero_title),
+      text: str(raw.shop_hero_text),
+      primaryLabel: str(raw.shop_hero_btn_primary, 'Shop now'),
+      secondaryLabel: str(raw.shop_hero_btn_secondary),
+    },
+    story: {
+      title: str(raw.shop_story_title),
+      text: str(raw.shop_story_text),
+      points: str(raw.shop_story_points).split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+      image: str(raw.shop_story_image) || null,
+    },
+    chrome: {
+      topbarText: str(raw.shop_topbar_text),
+      hotlineHours: str(raw.shop_hotline_hours),
+      logoSubtitle: str(raw.shop_logo_subtitle),
+      // Absent key = the default list; an emptied field = no payment chips.
+      paymentMethods: (raw.shop_payment_methods == null ? 'bKash,Nagad,Rocket,VISA,COD' : str(raw.shop_payment_methods))
+        .split(',')
+        .map((method) => method.trim())
+        .filter(Boolean),
+      tradeLicense: str(raw.shop_trade_license),
+    },
     shipping: {
       cost: amount(raw.shipping_cost),
       freeAbove: amount(raw.free_shipping_above),

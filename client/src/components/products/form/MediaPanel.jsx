@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { ImagePlus, Loader2, Star, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Star, X } from 'lucide-react';
 import { uploadProductImage } from '@/api/products';
 import Panel from '@/components/ui/Panel';
 import { MAX_IMAGES } from '@/config/products';
 import { useToast } from '@/hooks/useToast';
 import { assetUrl } from '@/lib/assets';
 import { parseApiError } from '@/lib/errors';
-import { reorder, uid } from '@/lib/productModel';
+import { moveItem, reorder, uid } from '@/lib/productModel';
 import { cn } from '@/lib/utils';
 
 export default function MediaPanel({ form, errors, update }) {
@@ -15,6 +15,7 @@ export default function MediaPanel({ form, errors, update }) {
   const dragFrom = useRef(null);
   const [uploading, setUploading] = useState(0);
   const [overIndex, setOverIndex] = useState(null);
+  const [dragIndex, setDragIndex] = useState(null);
   const [zoneActive, setZoneActive] = useState(false);
 
   const images = form.images;
@@ -56,13 +57,14 @@ export default function MediaPanel({ form, errors, update }) {
     });
 
   const makeMain = (index) => update((current) => ({ images: reorder(current.images, index, 0) }));
+  const move = (index, direction) => update((current) => ({ images: moveItem(current.images, index, direction) }));
   const setAlt = (key, alt) => update((current) => ({ images: current.images.map((image) => (image._k === key ? { ...image, alt } : image)) }));
 
   return (
     <Panel
       title="Images"
       name="images"
-      description={`${images.length}/${MAX_IMAGES}. The first image is the main image: drag to reorder.`}
+      description={`${images.length}/${MAX_IMAGES}. The first image is the main image: drag to reorder, or use the arrows.`}
       action={
         <button
           type="button"
@@ -119,17 +121,10 @@ export default function MediaPanel({ form, errors, update }) {
             {images.map((image, index) => (
               <li
                 key={image._k}
-                draggable
-                onDragStart={() => {
-                  dragFrom.current = index;
-                }}
-                onDragEnd={() => {
-                  dragFrom.current = null;
-                  setOverIndex(null);
-                }}
                 onDragOver={(event) => {
                   if (dragFrom.current !== null) {
                     event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
                     setOverIndex(index);
                   }
                 }}
@@ -139,19 +134,62 @@ export default function MediaPanel({ form, errors, update }) {
                   event.stopPropagation();
                   const from = dragFrom.current;
                   dragFrom.current = null;
+                  setDragIndex(null);
                   setOverIndex(null);
                   update((current) => ({ images: reorder(current.images, from, index) }));
                 }}
-                className={cn('group min-w-0 cursor-grab', overIndex === index && 'opacity-60')}
+                className="group min-w-0"
               >
-                <div className={cn('relative aspect-square overflow-hidden rounded border bg-slate-50', index === 0 ? 'border-primary-500 ring-1 ring-primary-500' : 'border-slate-200')}>
+                <div
+                  draggable
+                  onDragStart={(event) => {
+                    dragFrom.current = index;
+                    setDragIndex(index);
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', String(index)); // required by Firefox
+                  }}
+                  onDragEnd={() => {
+                    dragFrom.current = null;
+                    setDragIndex(null);
+                    setOverIndex(null);
+                  }}
+                  className={cn(
+                    'relative aspect-square cursor-grab overflow-hidden rounded border bg-slate-50 transition active:cursor-grabbing',
+                    index === 0 ? 'border-primary-500 ring-1 ring-primary-500' : 'border-slate-200',
+                    dragIndex === index && 'opacity-40',
+                    dragIndex !== null && dragIndex !== index && overIndex === index && 'ring-2 ring-primary-400 ring-offset-1'
+                  )}
+                >
                   <img src={assetUrl(image.file, 'md')} alt={image.alt} draggable={false} className="size-full object-cover" />
 
                   {index === 0 && (
                     <span className="absolute left-1 top-1 rounded bg-primary-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Main</span>
                   )}
 
-                  <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
+                  <div className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                      aria-label="Move image left"
+                      title="Move left"
+                      className="flex size-6 items-center justify-center rounded bg-white/95 text-slate-600 shadow hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === images.length - 1}
+                      onClick={() => move(index, 1)}
+                      aria-label="Move image right"
+                      title="Move right"
+                      className="flex size-6 items-center justify-center rounded bg-white/95 text-slate-600 shadow hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronRight className="size-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     {index !== 0 && (
                       <button
                         type="button"

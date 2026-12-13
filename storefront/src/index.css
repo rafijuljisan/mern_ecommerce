@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./styles/shell.css";
+@import "./styles/store.css";
 
 /* ==========================================================================================
    Storefront design tokens
@@ -60,15 +62,15 @@
   --sf-font-sans: "Manrope", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --sf-font-display: var(--sf-font-sans);
 
-  --sf-bg: #faf8f5;
+  --sf-bg: #f7f8fa;
   --sf-bg-image: none;
   --sf-surface: #ffffff;
-  --sf-sunken: #f3efe9;
-  --sf-ink: #1c1917;
-  --sf-ink-soft: #57534e;
-  --sf-ink-faint: #78716c;
-  --sf-line: #e7e2db;
-  --sf-line-strong: #d3ccc1;
+  --sf-sunken: #f1f3f6;
+  --sf-ink: #14171c;
+  --sf-ink-soft: #4b5563;
+  --sf-ink-faint: #6b7280;
+  --sf-line: #e4e7ec;
+  --sf-line-strong: #d0d5dd;
   --sf-accent-2: var(--sf-accent-400);
   --sf-glass-blur: 0px;
 
@@ -76,8 +78,8 @@
   --sf-warn: #b45309;
   --sf-danger: #b91c1c;
 
-  --sf-shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 28px -14px rgb(28 25 23 / 0.14);
-  --sf-shadow-pop: 0 20px 50px -18px rgb(28 25 23 / 0.3);
+  --sf-shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 28px -14px rgb(16 24 40 / 0.14);
+  --sf-shadow-pop: 0 20px 50px -18px rgb(16 24 40 / 0.3);
 
   --sf-radius-control: 8px;
   --sf-radius-card: 14px;
@@ -102,14 +104,14 @@
 /* ------------------------------------------------------ skins · modes ------------------------------------------------------ */
 
 [data-mode="dark"] {
-  --sf-bg: #0f0e0d;
-  --sf-surface: #181716;
-  --sf-sunken: #0b0a0a;
-  --sf-ink: #f5f2ee;
-  --sf-ink-soft: #b8b1a8;
-  --sf-ink-faint: #8d867d;
-  --sf-line: #2a2826;
-  --sf-line-strong: #3b3834;
+  --sf-bg: #0e0f11;
+  --sf-surface: #17181b;
+  --sf-sunken: #0a0a0c;
+  --sf-ink: #f4f5f7;
+  --sf-ink-soft: #b4b9c2;
+  --sf-ink-faint: #868c97;
+  --sf-line: #26282d;
+  --sf-line-strong: #373a41;
 
   --sf-success: #4ade80;
   --sf-warn: #fbbf24;
@@ -125,10 +127,10 @@
 }
 
 [data-skin="caravan"] {
-  --sf-bg: #f2f8fb;
-  --sf-bg-image: linear-gradient(180deg, color-mix(in oklab, var(--sf-accent-600) 10%, #f2f8fb) 0, #f2f8fb 30rem);
+  --sf-bg: #f6fafd;
+  --sf-bg-image: linear-gradient(180deg, color-mix(in oklab, var(--sf-accent-600) 9%, #f6fafd) 0, #f6fafd 30rem);
   --sf-surface: #ffffff;
-  --sf-sunken: #e8f1f6;
+  --sf-sunken: #edf4f9;
   --sf-ink: #0c2a3e;
   --sf-ink-soft: #456579;
   --sf-ink-faint: #637f90;
@@ -153,7 +155,7 @@
 }
 
 [data-skin="glass"] {
-  --sf-bg: #e9f3fb;
+  --sf-bg: #f1f6fb;
   --sf-bg-image:
     radial-gradient(52rem 36rem at 6% -8%, color-mix(in oklab, var(--sf-accent-600) 26%, transparent), transparent 70%),
     radial-gradient(44rem 32rem at 100% 2%, color-mix(in oklab, var(--sf-accent-2) 22%, transparent), transparent 70%);

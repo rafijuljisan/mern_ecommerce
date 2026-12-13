@@ -110,14 +110,13 @@ productSchema.index(
 );
 
 // Products with variants keep a derived total so list filters (low/out of stock) stay simple.
-productSchema.pre('save', function deriveStock(next) {
+productSchema.pre('save', function deriveStock() {
   if (this.variants.length) {
     this.stockQuantity = this.variants.reduce(
       (sum, v) => (v.trackStock ? sum + Math.max(0, v.stockQuantity) : sum),
       0
     );
   }
-  next();
 });
 
 productSchema.plugin(activityLogPlugin, {
