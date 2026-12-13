@@ -6,7 +6,7 @@ import HomePage from '@/pages/HomePage';
 
 // Everything except the home page is loaded on demand, so the first visit downloads less.
 const ShopPage = lazy(() => import('@/pages/ShopPage'));
-const ProductPage = lazy(() => import('@/pages/ProductPage'));
+const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'));
 const FlashSalePage = lazy(() => import('@/pages/FlashSalePage'));
 const FoundationPage = lazy(() => import('@/pages/FoundationPage'));
 
@@ -17,7 +17,7 @@ export default function App() {
       <Route element={<StorefrontLayout />}>
         <Route index element={<HomePage />} />
         <Route path="shop" element={<ShopPage />} />
-        <Route path="shop/:slug" element={<ProductPage />} />
+        <Route path="shop/:slug" element={<ProductDetailPage />} />
         <Route path="category/:slug" element={<ShopPage />} />
         <Route path="flash-sale" element={<FlashSalePage />} />
         {/* Design playground: try every theme, mode, accent, font and corner style. Development only. */}

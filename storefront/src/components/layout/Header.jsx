@@ -6,13 +6,21 @@ import Logo from '@/components/layout/Logo';
 import SearchBox from '@/components/search/SearchBox';
 import SearchSheet from '@/components/search/SearchSheet';
 import { ACCOUNT_PATH, CART_PATH } from '@/config/navigation';
+import useCart from '@/hooks/useCart';
 import useScrollState from '@/hooks/useScrollState';
 import { cn } from '@/lib/utils';
 
-function Action({ to, icon: Icon, label }) {
+function Action({ to, icon: Icon, label, badge = 0 }) {
   return (
-    <Link to={to} className="sf-action" aria-label={label}>
-      <Icon className="size-5" aria-hidden="true" />
+    <Link to={to} className="sf-action" aria-label={badge > 0 ? `${label}, ${badge} items` : label}>
+      <span className="relative inline-flex">
+        <Icon className="size-5" aria-hidden="true" />
+        {badge > 0 && (
+          <span className="sf-count" aria-hidden="true">
+            {badge > 99 ? '99+' : badge}
+          </span>
+        )}
+      </span>
       <span className="hidden lg:inline">{label}</span>
     </Link>
   );
@@ -21,6 +29,7 @@ function Action({ to, icon: Icon, label }) {
 export default function Header({ onOpenMenu }) {
   const { scrolled, hidden } = useScrollState();
   const [searchOpen, setSearchOpen] = useState(false);
+  const { count } = useCart();
 
   return (
     <>
@@ -41,7 +50,7 @@ export default function Header({ onOpenMenu }) {
               <Search className="size-5" aria-hidden="true" />
             </button>
             <Action to={ACCOUNT_PATH} icon={User} label="Account" />
-            <Action to={CART_PATH} icon={ShoppingBag} label="Cart" />
+            <Action to={CART_PATH} icon={ShoppingBag} label="Cart" badge={count} />
           </div>
         </div>
 

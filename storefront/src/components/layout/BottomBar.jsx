@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { House, ShoppingBag, Store, User } from 'lucide-react';
 import { ACCOUNT_PATH, CART_PATH } from '@/config/navigation';
+import useCart from '@/hooks/useCart';
 
 const TABS = [
   { to: '/', label: 'Home', icon: House, end: true },
@@ -11,11 +12,20 @@ const TABS = [
 
 /** Thumb-reach navigation for phones. */
 export default function BottomBar() {
+  const { count } = useCart();
+
   return (
     <nav className="sf-bottombar md:hidden" aria-label="Quick navigation">
       {TABS.map(({ to, label, icon: Icon, end }) => (
         <NavLink key={to} to={to} end={end} className="sf-tab">
-          <Icon className="size-5" aria-hidden="true" />
+          <span className="relative inline-flex">
+            <Icon className="size-5" aria-hidden="true" />
+            {to === CART_PATH && count > 0 && (
+              <span className="sf-count" aria-hidden="true">
+                {count > 99 ? '99+' : count}
+              </span>
+            )}
+          </span>
           {label}
         </NavLink>
       ))}

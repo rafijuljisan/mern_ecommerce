@@ -29,19 +29,24 @@ export async function fetchFeaturedReviews(limit = 3) {
   return data.data ?? [];
 }
 
-/** Full product page payload: images, variants, attributes, FAQs, SEO and up to 8 related cards. Rejects with a 404 when missing. */
+export const productKey = (slug) => ['product', slug];
+
+/** Full product page payload by slug (images, variants, attributes, faqs, seo, related). Rejects with a 404 when it does not exist. */
 export async function fetchProduct(slug) {
   const { data } = await api.get(`/products/${encodeURIComponent(slug)}`);
   return data.data;
 }
 
-/** Approved reviews of a product. params: page, limit, rating (1-5), withPhotos, sort (newest | highest | lowest). meta.summary = { average, count, breakdown }. */
+/**
+ * Approved reviews of a product. Params: page, limit (max 20), sort (newest | highest | lowest), rating, withPhotos.
+ * Resolves { items, meta: { page, limit, total, totalPages, summary: { average, count, breakdown } } }.
+ */
 export async function fetchProductReviews(slug, params) {
   const { data } = await api.get(`/products/${encodeURIComponent(slug)}/reviews`, { params });
   return { items: data.data ?? [], meta: data.meta ?? {} };
 }
 
-/** Sends a review as multipart form data (photos in "files"). The review is shown after an admin approves it. */
+/** Sends a review (FormData: reviewerName, reviewerEmail, rating, title, body, website, files[]). It waits for admin approval. */
 export async function submitProductReview(slug, formData) {
   const { data } = await api.post(`/products/${encodeURIComponent(slug)}/reviews`, formData);
   return data;
