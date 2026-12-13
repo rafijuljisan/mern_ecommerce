@@ -35,6 +35,10 @@ export default function ThemePicker({ value, onChange, disabled }) {
 
   return (
     <div className="space-y-5 px-5 py-5">
+      <p className="rounded-lg bg-primary-50 px-3.5 py-2.5 text-sm text-primary-800 ring-1 ring-inset ring-primary-200">
+        One theme for the whole store: this admin panel and your storefront both follow it. Pick one, then press Save.
+      </p>
+
       <div>
         <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Brand colours</p>
         <div role="radiogroup" aria-label="Brand colour" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -51,7 +55,9 @@ export default function ThemePicker({ value, onChange, disabled }) {
             <ThemeOption key={theme.id} theme={theme} selected={value === theme.id} disabled={disabled} onSelect={onChange} />
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate-500">Their extra layout options arrive together with the new storefront.</p>
+        <p className="mt-2 text-xs text-slate-500">
+          Premium themes also set the storefront’s layout style, colour mode, font and corners. This admin follows their accent colour.
+        </p>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">

@@ -54,13 +54,16 @@ export function normalizeSettings(raw = {}) {
       sizeDesktop: int(raw.caravan_name_size_desktop, 22, 12, 48),
       sizeMobile: int(raw.caravan_name_size_mobile, 16, 10, 32),
     },
+    // The look comes only from the store theme. The old shop_mode / shop_accent / shop_accent_color /
+    // shop_font / shop_radius overrides were removed from the admin, so any value still stored for
+    // them is ignored. The keys stay so resolveLook() and the dev playground keep their shape.
     appearance: {
       theme: str(raw.store_theme, DEFAULT_THEME_ID),
-      mode: str(raw.shop_mode, 'preset'),
-      accent: str(raw.shop_accent, 'preset'),
-      accentColor: str(raw.shop_accent_color),
-      font: str(raw.shop_font, 'preset'),
-      radius: str(raw.shop_radius, 'preset'),
+      mode: 'preset',
+      accent: 'preset',
+      accentColor: '',
+      font: 'preset',
+      radius: 'preset',
     },
     hero: {
       title: str(raw.shop_hero_title),

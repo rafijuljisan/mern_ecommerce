@@ -10,11 +10,15 @@ export const PALETTES = {
   green: scale(['#ecfdf5', '#d1fae5', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46', '#064e3b']),
   red: scale(['#fff1f2', '#ffe4e6', '#fecdd3', '#fda4af', '#fb7185', '#f43f5e', '#e11d48', '#be123c', '#9f1239', '#881337']),
   likey: scale(['#f5faeb', '#e8f3d1', '#d1e8a6', '#b2d975', '#95c94f', '#7bbc3a', '#5f9a2b', '#497824', '#3b5f21', '#324f1f']),
+  violet: scale(['#f5f3ff', '#ede9fe', '#ddd6fe', '#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed', '#6d28d9', '#5b21b6', '#4c1d95']),
+  ocean: scale(['#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#0369a1', '#075985', '#0c4a6e']),
 };
 
 /**
- * Selectable storefront themes. `palette` is the admin accent used for themes that are
- * not a plain brand colour.
+ * Selectable store themes. One choice styles both this admin and the storefront
+ * (the `store_theme` setting). `palette` is the admin accent used for themes that are
+ * not a plain brand colour; it follows the accent hue that theme uses on the storefront
+ * (storefront/src/lib/themes.js, THEME_PRESETS), so keep the two in step.
  */
 export const THEMES = [
   { id: 'indigo', label: 'Indigo', kind: 'color', swatch: PALETTES.indigo[600] },
@@ -34,14 +38,14 @@ export const THEMES = [
     id: 'glass',
     label: 'Glass',
     kind: 'premium',
-    palette: 'indigo',
+    palette: 'violet',
     swatch: 'linear-gradient(135deg,#e879f9,#8b5cf6 50%,#22d3ee)',
   },
   {
     id: 'ocean',
     label: 'Ocean Glass',
     kind: 'premium',
-    palette: 'blue',
+    palette: 'ocean',
     swatch: 'linear-gradient(135deg,#7dd3fc,#0284c7 55%,#1e3a8a)',
   },
 ];
