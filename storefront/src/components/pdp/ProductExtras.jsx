@@ -2,14 +2,8 @@ import { useEffect, useState } from 'react';
 import { Check, Phone, Share2, Truck } from 'lucide-react';
 import useMoney from '@/hooks/useMoney';
 import useSettings from '@/hooks/useSettings';
+import { telHref, whatsappHref } from '@/lib/contact';
 import { cn } from '@/lib/utils';
-
-function whatsappLink(value) {
-  if (!value) return null;
-  if (/^https?:\/\//i.test(value)) return value;
-  const digits = value.replace(/\D/g, '');
-  return digits ? `https://wa.me/${digits}` : null;
-}
 
 function ShareButton({ product }) {
   const [copied, setCopied] = useState(false);
@@ -58,8 +52,8 @@ export default function ProductExtras({ ctx, variant = 'list', className }) {
   const money = useMoney();
 
   const { shipping, chrome, social, store } = settings;
-  const whatsapp = whatsappLink(social.whatsapp);
-  const phone = store.phone ? `tel:${store.phone.replace(/[^\d+]/g, '')}` : null;
+  const whatsapp = whatsappHref(social.whatsapp);
+  const phone = telHref(store.phone);
 
   const delivery = [];
   if (product.isFreeShipping) delivery.push('Free delivery on this product');

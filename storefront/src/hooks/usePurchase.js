@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CART_PATH, CHECKOUT_PATH } from '@/config/navigation';
 import useCart from '@/hooks/useCart';
-import useSettings from '@/hooks/useSettings';
+import useQuickCheckout from '@/hooks/useQuickCheckout';
 
 /**
  * Add to cart / Buy now for the product page.
  * `onInvalid(kind)` runs when the click is refused ("variant" | "stock") so the page can scroll to the problem.
- * Buy now adds the line, then goes to the cart (full checkout) or straight to checkout (quick-checkout-only stores).
+ * Buy now adds the line and opens the quick-checkout drawer on the delivery form (works with full checkout on or off).
  */
 export default function usePurchase(product, selection, { onInvalid } = {}) {
   const { add } = useCart();
-  const { settings } = useSettings();
-  const navigate = useNavigate();
+  const { openQuick } = useQuickCheckout();
 
   const [error, setError] = useState({ kind: '', message: '' });
   const [added, setAdded] = useState(false);
@@ -63,7 +60,7 @@ export default function usePurchase(product, selection, { onInvalid } = {}) {
     if (!line) return;
 
     add(line);
-    navigate(settings.checkout.fullEnabled ? CART_PATH : CHECKOUT_PATH);
+    openQuick('form');
   };
 
   return { addToCart, buyNow, added, error: error.message, errorKind: error.kind, clearError };

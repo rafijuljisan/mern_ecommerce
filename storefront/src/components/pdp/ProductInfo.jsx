@@ -18,9 +18,21 @@ export function RatingLink({ ctx }) {
   const { product, openReviews } = ctx;
   const { average, count } = product.rating;
 
+  if (!count) {
+    return (
+      <button type="button" className="pdp-rating" onClick={openReviews}>
+        Be the first to review
+      </button>
+    );
+  }
+
   return (
-    <button type="button" className="pdp-rating" onClick={openReviews}>
-      {count > 0 ? <Stars value={average} count={count} /> : <span>Be the first to review</span>}
+    <button type="button" className="pdp-rating" onClick={openReviews} aria-label={`${average.toFixed(1)} out of 5, ${count} reviews. Show reviews`}>
+      <Stars value={average} />
+      <strong>{average.toFixed(1)}</strong>
+      <span>
+        ({count} {count === 1 ? 'review' : 'reviews'})
+      </span>
     </button>
   );
 }
@@ -53,8 +65,35 @@ export function PriceBlock({ ctx, className }) {
         {showRange ? `${money(range.min)} – ${money(range.max)}` : money(unitPrice)}
       </span>
       {!showRange && comparePrice && <s className="pdp-price__was">{money(comparePrice)}</s>}
-      {!showRange && comparePrice && discountPercent > 0 && <span className="sf-badge">−{discountPercent}%</span>}
+      {!showRange && comparePrice && discountPercent > 0 && (
+        <span className={cn('pdp-off sf-badge', product.flashActive ? 'pdp-off--flash' : 'pdp-off--save')}>
+          {product.flashActive ? `⚡ −${discountPercent}%` : `Save ${discountPercent}%`}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** Featured / discount / stock chips stacked on the top right of the main image. */
+export function ImageBadges({ product, selection }) {
+  const { isOut, lowStock, stockLeft } = selection;
+
+  return (
+    <>
+      {product.isFeatured && <span className="pdp-ibadge pdp-ibadge--featured">★ Featured</span>}
+      {product.discountPercent > 0 && (
+        <span className="pdp-ibadge pdp-ibadge--off">
+          {product.flashActive ? '⚡ ' : ''}−{product.discountPercent}%
+        </span>
+      )}
+      {isOut ? (
+        <span className="pdp-ibadge pdp-ibadge--out">Sold out</span>
+      ) : lowStock ? (
+        <span className="pdp-ibadge pdp-ibadge--low">Only {stockLeft} left</span>
+      ) : (
+        <span className="pdp-ibadge pdp-ibadge--in">In stock</span>
+      )}
+    </>
   );
 }
 

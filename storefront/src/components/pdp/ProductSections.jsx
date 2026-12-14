@@ -33,16 +33,39 @@ function Faq({ faqs }) {
   );
 }
 
+/** The FAQ as its own card under the tabs (the classic page shows it this way). */
+export function FaqCard({ product }) {
+  if (!product.faqs.length) return null;
+
+  return (
+    <section className="pdp-faqcard" aria-labelledby="pdp-faq-title">
+      <h2 id="pdp-faq-title">Frequently Asked Questions</h2>
+      <p>Answers to common questions about this product.</p>
+      <Faq faqs={product.faqs} />
+    </section>
+  );
+}
+
 /**
  * Description / specifications / FAQ / reviews.
  * mode: "tabs" (underlined tabs) | "pills" (segmented pills) | "accordion" (one section open at a time).
+ * include: only these section ids. labels: rename a section (e.g. { description: 'Product Details' }).
  * `value` is the open section id (null = the first one, "" = all closed in accordion mode).
  */
-export default function ProductSections({ product, mode = 'tabs', value = null, onChange, id = 'pdp-sections', className }) {
+export default function ProductSections({
+  product,
+  mode = 'tabs',
+  include,
+  labels = {},
+  value = null,
+  onChange,
+  id = 'pdp-sections',
+  className,
+}) {
   const sections = useMemo(
     () =>
       [
-        product.description && { id: 'description', label: 'Description', node: <RichText html={product.description} className="pdp-rich" /> },
+        product.description && { id: 'description', label: labels.description ?? 'Description', node: <RichText html={product.description} className="pdp-rich" /> },
         product.attributes.length > 0 && { id: 'specs', label: 'Specifications', node: <Specs attributes={product.attributes} /> },
         product.faqs.length > 0 && { id: 'faq', label: 'FAQ', node: <Faq faqs={product.faqs} /> },
         {
@@ -50,8 +73,8 @@ export default function ProductSections({ product, mode = 'tabs', value = null, 
           label: product.rating.count > 0 ? `Reviews (${product.rating.count})` : 'Reviews',
           node: <ReviewsPanel product={product} />,
         },
-      ].filter(Boolean),
-    [product]
+      ].filter((section) => section && (!include || include.includes(section.id))),
+    [product, include, labels.description]
   );
 
   const active = value === '' ? '' : sections.some((section) => section.id === value) ? value : sections[0].id;

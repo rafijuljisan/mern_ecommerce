@@ -7,12 +7,16 @@ import SearchBox from '@/components/search/SearchBox';
 import SearchSheet from '@/components/search/SearchSheet';
 import { ACCOUNT_PATH, CART_PATH } from '@/config/navigation';
 import useCart from '@/hooks/useCart';
+import useQuickCheckout from '@/hooks/useQuickCheckout';
 import useScrollState from '@/hooks/useScrollState';
+import useSettings from '@/hooks/useSettings';
 import { cn } from '@/lib/utils';
 
-function Action({ to, icon: Icon, label, badge = 0 }) {
-  return (
-    <Link to={to} className="sf-action" aria-label={badge > 0 ? `${label}, ${badge} items` : label}>
+/** A link, or a button when `onClick` is given (the cart opens the quick-checkout drawer when full checkout is off). */
+function Action({ to, icon: Icon, label, badge = 0, onClick }) {
+  const label_ = badge > 0 ? `${label}, ${badge} items` : label;
+  const content = (
+    <>
       <span className="relative inline-flex">
         <Icon className="size-5" aria-hidden="true" />
         {badge > 0 && (
@@ -22,6 +26,16 @@ function Action({ to, icon: Icon, label, badge = 0 }) {
         )}
       </span>
       <span className="hidden lg:inline">{label}</span>
+    </>
+  );
+
+  return onClick ? (
+    <button type="button" onClick={onClick} className="sf-action" aria-label={label_}>
+      {content}
+    </button>
+  ) : (
+    <Link to={to} className="sf-action" aria-label={label_}>
+      {content}
     </Link>
   );
 }
@@ -30,6 +44,8 @@ export default function Header({ onOpenMenu }) {
   const { scrolled, hidden } = useScrollState();
   const [searchOpen, setSearchOpen] = useState(false);
   const { count } = useCart();
+  const { settings } = useSettings();
+  const { openQuick } = useQuickCheckout();
 
   return (
     <>
@@ -50,7 +66,13 @@ export default function Header({ onOpenMenu }) {
               <Search className="size-5" aria-hidden="true" />
             </button>
             <Action to={ACCOUNT_PATH} icon={User} label="Account" />
-            <Action to={CART_PATH} icon={ShoppingBag} label="Cart" badge={count} />
+            <Action
+              to={CART_PATH}
+              icon={ShoppingBag}
+              label="Cart"
+              badge={count}
+              onClick={settings.checkout.fullEnabled ? undefined : () => openQuick('cart')}
+            />
           </div>
         </div>
 

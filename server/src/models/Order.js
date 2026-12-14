@@ -129,28 +129,22 @@ orderSchema.index({ confirmedBy: 1, confirmedAt: -1 });
 orderSchema.index({ courier: 1, consignmentId: 1 });
 orderSchema.index({ isFlagged: 1 });
 
-orderSchema.pre('validate', async function assignOrderNumber(next) {
-  try {
-    if (this.isNew && !this.orderNumber) this.orderNumber = await generateOrderNumber();
+orderSchema.pre('validate', async function assignOrderNumber() {
+  if (this.isNew && !this.orderNumber) this.orderNumber = await generateOrderNumber();
 
-    const missing = this.items.filter((i) => i.numericId == null);
-    if (missing.length) {
-      const first = await nextIds('OrderItem', missing.length);
-      missing.forEach((item, index) => {
-        item.numericId = first + index;
-      });
-    }
-    next();
-  } catch (err) {
-    next(err);
+  const missing = this.items.filter((i) => i.numericId == null);
+  if (missing.length) {
+    const first = await nextIds('OrderItem', missing.length);
+    missing.forEach((item, index) => {
+      item.numericId = first + index;
+    });
   }
 });
 
 // Port of OrderTrackingObserver: remember whether this save changes the status, then fire the
 // Shipped / Delivered / Returning / Returned events afterwards (loaded lazily to avoid an import cycle).
-orderSchema.pre('save', function rememberStatusChange(next) {
+orderSchema.pre('save', function rememberStatusChange() {
   this.$locals.statusChanged = !this.isNew && this.isModified('status');
-  next();
 });
 
 orderSchema.post('save', (doc) => {

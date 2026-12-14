@@ -5,8 +5,11 @@ import BottomBar from '@/components/layout/BottomBar';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import MobileDrawer from '@/components/layout/MobileDrawer';
+import QuickCheckoutButton from '@/components/quick/QuickCheckoutButton';
+import QuickCheckoutDrawer from '@/components/quick/QuickCheckoutDrawer';
 import ScrollToTop from '@/components/system/ScrollToTop';
 import TrackingBridge from '@/components/system/TrackingBridge';
+import QuickCheckoutProvider from '@/context/QuickCheckoutProvider';
 
 /** The frame around every storefront page. */
 export default function StorefrontLayout() {
@@ -16,32 +19,38 @@ export default function StorefrontLayout() {
   const onProductPage = Boolean(useMatch('/shop/:slug'));
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sf-skip">
-        Skip to content
-      </a>
+    <QuickCheckoutProvider>
+      <div className="flex min-h-dvh flex-col">
+        <a href="#main" className="sf-skip">
+          Skip to content
+        </a>
 
-      <Announcement />
-      <Header onOpenMenu={() => setMenuOpen(true)} />
-      <MobileDrawer open={menuOpen} onClose={closeMenu} />
+        <Announcement />
+        <Header onOpenMenu={() => setMenuOpen(true)} />
+        <MobileDrawer open={menuOpen} onClose={closeMenu} />
 
-      <main id="main" className="flex-1 pb-24 md:pb-0">
-        <Suspense
-          fallback={
-            <div className="grid min-h-[40vh] place-items-center" aria-hidden="true">
-              <span className="size-8 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
-            </div>
-          }
-        >
-          <Outlet />
-        </Suspense>
-      </main>
+        <main id="main" className="flex-1 pb-24 md:pb-0">
+          <Suspense
+            fallback={
+              <div className="grid min-h-[40vh] place-items-center" aria-hidden="true">
+                <span className="size-8 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
 
-      <Footer />
-      {!onProductPage && <BottomBar />}
+        <Footer />
+        {!onProductPage && <BottomBar />}
 
-      <ScrollToTop />
-      <TrackingBridge />
-    </div>
+        {/* Always available, whether the full /cart and /checkout pages are on or off. */}
+        <QuickCheckoutButton />
+        <QuickCheckoutDrawer />
+
+        <ScrollToTop />
+        <TrackingBridge />
+      </div>
+    </QuickCheckoutProvider>
   );
 }

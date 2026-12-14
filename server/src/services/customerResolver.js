@@ -72,10 +72,9 @@ export async function resolveCustomer({ name, email = null, phone = null, choice
   const mail = email ? String(email).trim().toLowerCase() : null;
 
   return mongoose.connection.transaction(async (session) => {
-    const [phoneUser, emailUser] = await Promise.all([
-      phone ? User.findOne({ phone }).session(session) : null,
-      mail ? User.findOne({ email: mail }).session(session) : null,
-    ]);
+    // One after the other: two parallel first operations cannot both start the transaction.
+    const phoneUser = phone ? await User.findOne({ phone }).session(session) : null;
+    const emailUser = mail ? await User.findOne({ email: mail }).session(session) : null;
 
     if (phoneUser && emailUser && !phoneUser._id.equals(emailUser._id)) {
       if (choice === 'phone') return fill(phoneUser, mail, phone, session);

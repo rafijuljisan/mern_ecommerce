@@ -27,7 +27,8 @@ export function QuantityStepper({ value, onChange, min = 1, max = MAX_LINE_QTY, 
 
 /** Variant chips, grouped by attribute name. Renders nothing for products without variants. */
 export function VariantPicker({ ctx, className }) {
-  const { selection, selectVariant, purchase } = ctx;
+  const { product, selection, selectVariant, purchase } = ctx;
+  const money = useMoney();
   if (!selection.hasVariants) return null;
 
   const { groups, selected, selectedId } = selection;
@@ -52,6 +53,12 @@ export function VariantPicker({ ctx, className }) {
                 onClick={() => selectVariant(variant.id)}
               >
                 {variant.attributeValue}
+                {!product.flashActive && variant.price !== product.price && (
+                  <span className="pdp-chip__delta">
+                    ({variant.price > product.price ? '+' : '−'}
+                    {money(Math.abs(variant.price - product.price))})
+                  </span>
+                )}
               </button>
             ))}
           </div>

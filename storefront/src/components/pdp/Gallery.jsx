@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils';
 
 /**
  * Product images: swipe on touch, arrows, thumbnails, and a full-screen viewer.
- * thumbs: "bottom" (strip under the image) | "side" (column beside it on large screens).
+ * thumbs: "bottom" (strip under the image) | "side" (column beside it on large screens) | "left" (rail on the left at every size).
+ * badge: one text chip on the top left. overlay: any content stacked on the top right (see ImageBadges).
  */
-export default function Gallery({ images, name, index, onIndexChange, badge, thumbs = 'bottom', className }) {
+export default function Gallery({ images, name, index, onIndexChange, badge, overlay, thumbs = 'bottom', className }) {
   const [open, setOpen] = useState(false);
   const touch = useRef(null);
 
@@ -43,7 +44,7 @@ export default function Gallery({ images, name, index, onIndexChange, badge, thu
   };
 
   return (
-    <div className={cn('pdp-gallery', thumbs === 'side' && 'pdp-gallery--side', className)}>
+    <div className={cn('pdp-gallery', thumbs === 'side' && 'pdp-gallery--side', thumbs === 'left' && 'pdp-gallery--left', className)}>
       <div className="pdp-gallery__stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <button type="button" className="pdp-gallery__main" onClick={onOpen} disabled={!current} aria-label="Open image viewer">
           {current?.urls ? (
@@ -65,6 +66,7 @@ export default function Gallery({ images, name, index, onIndexChange, badge, thu
         </button>
 
         {badge && <span className="pdp-gallery__badge">{badge}</span>}
+        {overlay && <div className="pdp-gallery__overlay">{overlay}</div>}
         {current && (
           <span className="pdp-gallery__zoom" aria-hidden="true">
             <Expand className="size-4" />

@@ -2,16 +2,18 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { Order } from '../../models/Order.js';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory.js';
+import { Product } from '../../models/Product.js';
 import { ShippingZone } from '../../models/ShippingZone.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { signOrderToken, verifyOrderToken } from '../../utils/orderToken.js';
 import { resolveCustomer } from '../../services/customerResolver.js';
 import { evaluate as evaluateFraud, validateAddress, validateName } from '../../services/fraudGuard.js';
-import { fromPayload } from '../../services/trafficSource.js';
+import { imageUrls } from '../../services/imageService.js';
 import { quoteCart } from '../cart/cart.service.js';
 import { statusLabel } from '../../config/orderStatus.js';
 import { notifyAdmins } from '../../services/adminNotifications.js';
 import { queueHistoryCheck } from '../../services/steadfast.js';
+import { fromPayload } from '../../services/trafficSource.js';
 
 const text = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 
@@ -223,6 +225,63 @@ export async function placeOrder(input, ctx) {
 }
 
 /** Success-page data. Allowed for: a valid order token, the customer who owns it, or staff who can view orders. */
+/**
+ * Success-page extras on top of presentOrderSummary(): each line's CURRENT photo and product link,
+ * the delivery zone, the applied coupon and the categories bought from (for "more from ..." ideas).
+ * Best effort: if anything here fails the page still gets the plain summary.
+ */
+async function enrichOrderSummary(summary, order) {
+  const extras = { couponCode: order.couponCode ?? null, zone: null, itemCount: summary.items.reduce((sum, i) => sum + i.quantity, 0), categories: [] };
+
+  try {
+    const productIds = [...new Set((order.items ?? []).map((i) => i.product).filter(Boolean).map(String))];
+
+    const [products, zone] = await Promise.all([
+      productIds.length
+        ? Product.find({ _id: { $in: productIds } })
+            .select('slug isActive status images variants._id variants.imageFile category')
+            .populate({ path: 'category', select: 'name slug' })
+            .lean()
+        : [],
+      order.shippingZone ? ShippingZone.findById(order.shippingZone).select('name').lean() : null,
+    ]);
+
+    const byId = new Map(products.map((p) => [String(p._id), p]));
+    extras.zone = zone?.name ?? null;
+
+    const imageFor = (product, variantId) => {
+      const variant = variantId ? product.variants?.find((v) => String(v._id) === String(variantId)) : null;
+      const images = [...(product.images ?? [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+      const file = variant?.imageFile || (images.find((i) => i.isPrimary) ?? images[0])?.file;
+      return file ? (imageUrls(file)?.thumb ?? null) : null;
+    };
+
+    const items = summary.items.map((item, index) => {
+      const source = order.items[index];
+      const product = source?.product ? byId.get(String(source.product)) : null;
+      if (!product) return { ...item, slug: null, image: null };
+
+      // Only link to products a customer can still open.
+      const live = product.isActive && product.status === 'published';
+      return { ...item, slug: live ? product.slug : null, image: imageFor(product, source.variantId) };
+    });
+
+    const seen = new Set();
+    for (const product of products) {
+      const category = product.category;
+      if (category?.slug && !seen.has(category.slug) && seen.size < 3) {
+        seen.add(category.slug);
+        extras.categories.push({ name: category.name, slug: category.slug });
+      }
+    }
+
+    return { ...summary, ...extras, items };
+  } catch (err) {
+    console.warn('Order success enrichment skipped:', err.message);
+    return { ...summary, ...extras, items: summary.items.map((item) => ({ ...item, slug: null, image: null })) };
+  }
+}
+
 export async function getOrderForSuccess(id, { token, user }) {
   if (!mongoose.isValidObjectId(id)) throw ApiError.notFound('Order not found');
 
@@ -235,7 +294,7 @@ export async function getOrderForSuccess(id, { token, user }) {
   // The same 404 for "missing" and "not yours" so order ids cannot be probed.
   if (!order || !allowed) throw ApiError.notFound('Order not found');
 
-  return presentOrderSummary(order);
+  return enrichOrderSummary(presentOrderSummary(order), order);
 }
 
 export async function checkoutOptions(fields) {

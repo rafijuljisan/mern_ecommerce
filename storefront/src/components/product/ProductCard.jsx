@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Star, Zap } from 'lucide-react';
+import { fetchProduct, productKey } from '@/api/catalog';
 import Stars from '@/components/ui/Stars';
 import useMoney from '@/hooks/useMoney';
 import { cn } from '@/lib/utils';
@@ -37,12 +39,24 @@ export default function ProductCard({ product, priority = false, className }) {
   // The second image is only requested once a mouse first enters the card: no extra downloads on touch devices or for cards never hovered.
   const [armed, setArmed] = useState(false);
   const [hoverReady, setHoverReady] = useState(false);
+  const client = useQueryClient();
   const arm = (event) => {
     if (event.pointerType === 'mouse') setArmed(true);
   };
 
+  // Start loading the product page as soon as the card is hovered or touched, so the click opens it instantly.
+  const prefetch = () =>
+    client.prefetchQuery({ queryKey: productKey(product.slug), queryFn: () => fetchProduct(product.slug), staleTime: 60_000 });
+
   return (
-    <article className={cn('sf-card group', !product.inStock && 'is-out', className)} onPointerEnter={arm}>
+    <article
+      className={cn('sf-card group', !product.inStock && 'is-out', className)}
+      onPointerEnter={(event) => {
+        arm(event);
+        prefetch();
+      }}
+      onPointerDown={prefetch}
+    >
       <Link to={href} className="sf-card__media" tabIndex={-1} aria-hidden="true">
         {image ? (
           <img
