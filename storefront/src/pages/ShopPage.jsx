@@ -4,7 +4,7 @@ import { Compass } from 'lucide-react';
 import ShopListing from '@/components/shop/ShopListing';
 import EmptyState from '@/components/ui/EmptyState';
 import useCategories from '@/hooks/useCategories';
-import usePageTitle from '@/hooks/usePageTitle';
+import useSeo from '@/hooks/useSeo';
 
 /** /shop (all products) and /category/:slug (a category and everything below it). Filters live in the URL. */
 export default function ShopPage() {
@@ -15,7 +15,19 @@ export default function ShopPage() {
   const parent = category?.parentId ? flat.find((item) => item.id === category.parentId) ?? null : null;
 
   const title = category ? category.name : 'All products';
-  usePageTitle(slug && !category && !isLoading ? 'Category not found' : title);
+  const notFound = Boolean(slug) && !category && !isLoading;
+
+  let seoTitle;
+  if (notFound) seoTitle = 'Category not found';
+  else if (category) seoTitle = category.metaTitle || category.name;
+  else if (!slug) seoTitle = title;
+
+  useSeo({
+    title: seoTitle,
+    description: category?.metaDescription || undefined,
+    image: category?.ogImage?.large ?? category?.image?.large ?? undefined,
+    noindex: notFound,
+  });
 
   const chips = useMemo(() => {
     const link = (item, active) => ({ label: item.name, to: `/category/${item.slug}`, active });
@@ -32,7 +44,7 @@ export default function ShopPage() {
     return [];
   }, [category, parent, slug, tree]);
 
-  if (slug && !category && !isLoading) {
+  if (notFound) {
     return (
       <div className="sf-container py-16">
         <EmptyState icon={Compass} title="Category not found" text="This category may have been moved or removed.">

@@ -13,6 +13,7 @@ const toPublic = (c) => ({
   name: c.name,
   slug: c.slug,
   image: imageUrls(c.image),
+  ogImage: imageUrls(c.ogImage),
   metaTitle: c.metaTitle ?? null,
   metaDescription: c.metaDescription ?? null,
   showOnMenu: c.showOnMenu,

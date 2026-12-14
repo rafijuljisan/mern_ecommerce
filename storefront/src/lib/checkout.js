@@ -104,20 +104,24 @@ export function shippingWeight(form, config) {
 
 const cookie = (name) => {
   try {
-    return document.cookie.split('; ').find((row) => row.startsWith(`${name}=`))?.split('=')[1];
+    return document.cookie
+      .split('; ')
+      .find((row) => row.startsWith(`${name}=`))
+      ?.slice(name.length + 1);
   } catch {
     return undefined;
   }
 };
 
 function readTracking() {
-  const first = getAttribution().first;
+  const attribution = getAttribution();
+  const first = attribution.first;
   return {
     landingUrl: first?.landing_path ? `${location.origin}${first.landing_path}` : undefined,
     fbc: cookie('_fbc'),
     fbp: cookie('_fbp'),
     ttp: cookie('_ttp'),
-    ttclid: new URLSearchParams(location.search).get('ttclid') ?? undefined,
+    ttclid: new URLSearchParams(location.search).get('ttclid') ?? attribution.last?.ttclid ?? first?.ttclid ?? undefined,
   };
 }
 
