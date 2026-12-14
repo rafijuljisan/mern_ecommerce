@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { PackageSearch, RefreshCw } from 'lucide-react';
 import CaravanLayout from '@/components/pdp/layouts/CaravanLayout';
@@ -10,6 +10,7 @@ import useSeo from '@/hooks/useSeo';
 import usePurchase from '@/hooks/usePurchase';
 import useSettings from '@/hooks/useSettings';
 import useVariantSelection from '@/hooks/useVariantSelection';
+import { trackEvent } from '@/lib/pixels';
 import buildProductSchema from '@/lib/productSchema';
 
 // The look is picked in the admin (Settings > store theme) and arrives as look.skin.
@@ -67,6 +68,18 @@ function ProductView({ product }) {
   const { pathname } = useLocation();
   const selection = useVariantSelection(product);
   const [section, setSection] = useState(null);
+
+  // One ViewContent per product page view (browser pixel + server copy with the same event id).
+  useEffect(() => {
+    trackEvent('ViewContent', {
+      contentIds: [product.contentId ?? product.id],
+      contentName: product.name,
+      value: selection.unitPrice ?? 0,
+      dedupeKey: `view:${product.id}`,
+    });
+    // Only when a different product opens, not on every variant or quantity change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   const purchase = usePurchase(product, selection, {
     // A refused click (no variant chosen, sold out) brings the problem into view.

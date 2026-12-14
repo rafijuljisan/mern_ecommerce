@@ -42,6 +42,7 @@ export function presentCard(p, now = new Date()) {
   const hover = images.find((i) => i !== primary && i.urls) ?? null;
   return {
     id: String(p._id),
+    contentId: String(p.numericId ?? p._id),
     name: p.name,
     slug: p.slug,
     ...priceBlock(p, now),

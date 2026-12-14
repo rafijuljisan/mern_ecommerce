@@ -8,6 +8,7 @@ import useCheckoutConfig from '@/hooks/useCheckoutConfig';
 import useLeadCapture from '@/hooks/useLeadCapture';
 import { FIELD_ORDER, buildOrderPayload, emptyForm, readError, shippingWeight, validateForm } from '@/lib/checkout';
 import { saveOrderToken } from '@/lib/orderToken';
+import { trackEvent } from '@/lib/pixels';
 
 /**
  * All checkout behaviour in one place, shared by the /checkout page and the quick-checkout drawer
@@ -17,7 +18,7 @@ import { saveOrderToken } from '@/lib/orderToken';
  *   active:   false pauses all network work (the drawer is closed)
  *   onPlaced: runs right after a successful order, before the redirect (the drawer closes itself)
  */
-export default function useCheckoutController({ source, active = true, onPlaced }) {
+export default function useCheckoutController({ source, active = true, trackCheckout = true, onPlaced }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { lines, clear } = useCart();
@@ -56,6 +57,20 @@ export default function useCheckoutController({ source, active = true, onPlaced 
   });
 
   useLeadCapture({ enabled: active && Boolean(config), source, form, lines, doneRef: placed });
+
+  // InitiateCheckout each time the checkout form is shown with items in the cart.
+  const hasLines = lines.length > 0;
+  useEffect(() => {
+    if (!trackCheckout || !active || !hasLines) return;
+    trackEvent('InitiateCheckout', {
+      contentIds: lines.map((line) => line.contentId ?? line.productId),
+      value: lines.reduce((sum, line) => sum + line.price * line.quantity, 0),
+      quantity: lines.reduce((sum, line) => sum + line.quantity, 0),
+      dedupeKey: `checkout:${source}`,
+    });
+    // Fires when the form becomes visible, not on every cart edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackCheckout, active, hasLines]);
 
   const setField = useCallback((name, value) => {
     setForm((current) => ({ ...current, [name]: value }));

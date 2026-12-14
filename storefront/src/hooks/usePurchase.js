@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CHECKOUT_PATH } from '@/config/navigation';
 import useCart from '@/hooks/useCart';
+import { trackEvent } from '@/lib/pixels';
 import useQuickCheckout from '@/hooks/useQuickCheckout';
+import useSettings from '@/hooks/useSettings';
 
 /**
  * Add to cart / Buy now for the product page.
@@ -10,6 +14,8 @@ import useQuickCheckout from '@/hooks/useQuickCheckout';
 export default function usePurchase(product, selection, { onInvalid } = {}) {
   const { add } = useCart();
   const { openQuick } = useQuickCheckout();
+  const navigate = useNavigate();
+  const { settings } = useSettings();
 
   const [error, setError] = useState({ kind: '', message: '' });
   const [added, setAdded] = useState(false);
@@ -35,6 +41,7 @@ export default function usePurchase(product, selection, { onInvalid } = {}) {
     const { selected } = selection;
     return {
       productId: product.id,
+      contentId: product.contentId ?? product.id,
       variantId: selected?.id ?? null,
       quantity: selection.quantity,
       name: product.name,
@@ -45,11 +52,20 @@ export default function usePurchase(product, selection, { onInvalid } = {}) {
     };
   };
 
+  const trackAdd = (line) =>
+    trackEvent('AddToCart', {
+      contentIds: [line.contentId],
+      contentName: line.name,
+      value: line.price * line.quantity,
+      quantity: line.quantity,
+    });
+
   const addToCart = () => {
     const line = buildLine();
     if (!line) return;
 
     add(line);
+    trackAdd(line);
     setAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 2400);
@@ -60,7 +76,9 @@ export default function usePurchase(product, selection, { onInvalid } = {}) {
     if (!line) return;
 
     add(line);
-    openQuick('form');
+    trackAdd(line);
+    if (settings.checkout.fullEnabled) navigate(CHECKOUT_PATH);
+    else openQuick('form');
   };
 
   return { addToCart, buyNow, added, error: error.message, errorKind: error.kind, clearError };

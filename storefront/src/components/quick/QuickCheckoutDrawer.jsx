@@ -49,7 +49,7 @@ export default function QuickCheckoutDrawer() {
   const { pathname } = useLocation();
   const panel = useRef(null);
 
-  const ctl = useCheckoutController({ source: 'quick_checkout', active: open, onPlaced: close });
+  const ctl = useCheckoutController({ source: 'quick_checkout', active: open, trackCheckout: open && step === 'form', onPlaced: close });
   const { lines, quote, config, configQuery } = ctl;
 
   // Any navigation (a product link, "Go to full checkout", the order success redirect) closes the drawer.

@@ -20,6 +20,7 @@ const searchLimiter = quiet(60);
 
 publicRoutes.post('/pv', beaconLimiter, controller.pageView);
 publicRoutes.post('/ping', beaconLimiter, controller.ping);
+publicRoutes.post('/event', beaconLimiter, controller.event);
 
 publicRoutes.post('/search', searchLimiter, optionalAuth, controller.search);
 publicRoutes.get('/search/popular', searchLimiter, controller.popular);

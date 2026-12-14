@@ -8,6 +8,7 @@ import MobileDrawer from '@/components/layout/MobileDrawer';
 import QuickCheckoutButton from '@/components/quick/QuickCheckoutButton';
 import QuickCheckoutDrawer from '@/components/quick/QuickCheckoutDrawer';
 import ScrollToTop from '@/components/system/ScrollToTop';
+import PixelBridge from '@/components/system/PixelBridge';
 import TrackingBridge from '@/components/system/TrackingBridge';
 import QuickCheckoutProvider from '@/context/QuickCheckoutProvider';
 
@@ -50,6 +51,7 @@ export default function StorefrontLayout() {
 
         <ScrollToTop />
         <TrackingBridge />
+        <PixelBridge />
       </div>
     </QuickCheckoutProvider>
   );
