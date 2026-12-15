@@ -7,11 +7,15 @@ const ALLOWED = new Set(['ViewContent', 'AddToCart', 'InitiateCheckout']);
 const text = (value, max) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null);
 
 const amount = (value) => {
+  if (value === null || value === undefined || value === '') return null;
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : null;
 };
 
-const clean = (object) => Object.fromEntries(Object.entries(object).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+const clean = (object) =>
+  Object.fromEntries(
+    Object.entries(object).filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0))
+  );
 
 /**
  * Server copy of a browser pixel event. The visitor's own request is the customer here, so their
