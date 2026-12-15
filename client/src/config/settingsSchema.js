@@ -442,6 +442,67 @@ export const SECTIONS = [
         ],
       },
       {
+        id: 'policies',
+        title: 'Store policies',
+        description:
+          'Numbers used on the Return, Shipping, Privacy and Contact pages. The rest of each policy comes from your store profile and shipping settings.',
+        keywords: 'return refund days processing time policy terms last updated',
+        fields: [
+          field('policy_return_days', 'Return window (days)', 'number', {
+            min: 0,
+            max: 365,
+            step: 1,
+            default: '30',
+            public: true,
+            description: 'How long customers have to return an item. Use 0 if you do not accept returns.',
+          }),
+          field('policy_refund_days', 'Refund time (days)', 'number', {
+            min: 0,
+            max: 90,
+            step: 1,
+            default: '7',
+            public: true,
+            description: 'How long an approved refund usually takes. Use 0 to hide this sentence.',
+          }),
+          field('policy_return_shipping', 'Who pays return shipping', 'select', {
+            default: 'customer',
+            public: true,
+            options: [
+              { value: 'customer', label: 'The customer' },
+              { value: 'store', label: 'The store' },
+            ],
+          }),
+          field('policy_processing_min_days', 'Order processing: from (days)', 'number', {
+            min: 0,
+            max: 30,
+            step: 1,
+            default: '1',
+            public: true,
+          }),
+          field('policy_processing_max_days', 'Order processing: to (days)', 'number', {
+            min: 0,
+            max: 60,
+            step: 1,
+            default: '3',
+            public: true,
+            description: 'Business days before an order is handed to the courier.',
+          }),
+          field('policy_response_hours', 'Support reply time (hours)', 'number', {
+            min: 1,
+            max: 168,
+            step: 1,
+            default: '24',
+            public: true,
+          }),
+          field('policy_last_updated', 'Policies last updated', 'text', {
+            maxLength: 40,
+            public: true,
+            placeholder: 'e.g. 15 December 2026',
+            description: 'Shown at the bottom of each policy page. Leave empty to hide it.',
+          }),
+        ],
+      },
+      {
         id: 'numbering',
         title: 'Order numbers',
         preview: 'orderNumber',

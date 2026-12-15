@@ -107,6 +107,15 @@ export function normalizeSettings(raw = {}) {
     checkout: {
       fullEnabled: bool(raw.full_checkout_enabled, true),
     },
+    policy: {
+      returnDays: int(raw.policy_return_days, 30, 0, 365),
+      refundDays: int(raw.policy_refund_days, 7, 0, 90),
+      returnShipping: pick(raw.policy_return_shipping, ['customer', 'store'], 'customer'),
+      processingMinDays: int(raw.policy_processing_min_days, 1, 0, 30),
+      processingMaxDays: int(raw.policy_processing_max_days, 3, 0, 60),
+      responseHours: int(raw.policy_response_hours, 24, 1, 168),
+      lastUpdated: str(raw.policy_last_updated),
+    },
     social: {
       facebook: str(raw.facebook),
       instagram: str(raw.instagram),

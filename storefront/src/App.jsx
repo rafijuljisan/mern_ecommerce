@@ -17,6 +17,7 @@ const CartPage = lazy(() => import('@/pages/CartPage'));
 const CheckoutPage = lazy(() => import('@/pages/CheckoutPage'));
 const OrderSuccessPage = lazy(() => import('@/pages/OrderSuccessPage'));
 const TrackOrderPage = lazy(() => import('@/pages/TrackOrderPage'));
+const PolicyPage = lazy(() => import('@/pages/PolicyPage'));
 
 // Customer account: sign-in pages and the dashboard.
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="order/success/:id" element={<OrderSuccessPage />} />
         <Route path="track-order" element={<TrackOrderPage />} />
         <Route path="track-order/:orderNumber" element={<TrackOrderPage />} />
+        <Route path="policies/:slug" element={<PolicyPage />} />
 
         {/* Sign-in pages are for guests only; a signed-in customer is sent to their account. */}
         <Route element={<GuestRoute />}>
