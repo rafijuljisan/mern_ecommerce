@@ -527,6 +527,30 @@ export const SECTIONS = [
     description: 'Choose how customers order and which details you collect. Also applies to landing pages.',
     groups: [
       {
+        id: 'language',
+        title: 'Checkout language',
+        description:
+          'Offer a Bangla version of the cart, checkout, quick checkout and order confirmation. Customers can still switch language themselves.',
+        keywords: 'bangla bengali language translate bn english checkout',
+        fields: [
+          field('checkout_bangla_enabled', 'Offer Bangla', 'switch', {
+            default: false,
+            public: true,
+            description: 'On: customers see an English / বাংলা switch. Off: checkout stays in English.',
+          }),
+          field('checkout_default_language', 'Default language', 'select', {
+            default: 'en',
+            public: true,
+            dependsOn: 'checkout_bangla_enabled',
+            description: 'Shown to first-time visitors. A customer who picks a language keeps their own choice.',
+            options: [
+              { value: 'en', label: 'English' },
+              { value: 'bn', label: 'বাংলা (Bangla)' },
+            ],
+          }),
+        ],
+      },
+      {
         id: 'mode',
         title: 'Checkout mode',
         fields: [

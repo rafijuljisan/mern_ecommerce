@@ -4,9 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Check, CheckCircle2, Copy, LockKeyhole, MapPin, MessageCircle, Package, Phone, Truck, Wallet } from 'lucide-react';
 import { fetchProducts } from '@/api/catalog';
 import { fetchOrderSuccess } from '@/api/checkout';
+import LanguageSwitcher from '@/components/checkout/LanguageSwitcher';
 import ProductGrid from '@/components/product/ProductGrid';
 import EmptyState from '@/components/ui/EmptyState';
 import SectionHeader from '@/components/ui/SectionHeader';
+import useLanguage from '@/hooks/useLanguage';
 import useMoney from '@/hooks/useMoney';
 import useSeo from '@/hooks/useSeo';
 import useSettings from '@/hooks/useSettings';
@@ -15,12 +17,7 @@ import { telHref, whatsappHref } from '@/lib/contact';
 import { readOrderToken } from '@/lib/orderToken';
 import { cn } from '@/lib/utils';
 
-const STEPS = [
-  { title: 'Order received', text: 'Your order is safely in.' },
-  { title: 'We confirm it', text: 'Our team may call you to confirm.' },
-  { title: 'Packed and shipped', text: 'Your parcel is on its way.' },
-  { title: 'Delivered', text: 'Pay on delivery or enjoy it already.' },
-];
+const STEP_KEYS = ['os_step1', 'os_step2', 'os_step3', 'os_step4'];
 
 // Where the order is in the four steps. Anything beyond "pending" means we have already confirmed it.
 const stepIndex = (status) => {
@@ -30,9 +27,9 @@ const stepIndex = (status) => {
   return 1;
 };
 
-function Skeleton() {
+function Skeleton({ label }) {
   return (
-    <div className="sf-container max-w-3xl py-10" aria-busy="true" aria-label="Loading your order">
+    <div className="sf-container max-w-3xl py-10" aria-busy="true" aria-label={label}>
       <div className="mx-auto mb-6 size-24 animate-pulse rounded-full bg-sunken" />
       <div className="h-72 animate-pulse rounded-card bg-sunken" />
     </div>
@@ -40,6 +37,7 @@ function Skeleton() {
 }
 
 function CopyButton({ text }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -58,9 +56,9 @@ function CopyButton({ text }) {
   };
 
   return (
-    <button type="button" onClick={copy} className="os-copy" aria-label="Copy order number">
+    <button type="button" onClick={copy} className="os-copy" aria-label={t('os_copy_aria')}>
       {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? t('os_copied') : t('os_copy')}
     </button>
   );
 }
@@ -87,9 +85,10 @@ const formatDate = (value) => {
  */
 export default function OrderSuccessPage() {
   const { id } = useParams();
+  const { lang, t } = useLanguage();
   const money = useMoney();
   const { settings } = useSettings();
-  useSeo({ title: 'Order confirmed', noindex: true });
+  useSeo({ title: t('os_title'), noindex: true });
 
   const { data: order, isLoading, isError } = useQuery({
     queryKey: ['order', 'success', id],
@@ -107,22 +106,18 @@ export default function OrderSuccessPage() {
     staleTime: 5 * 60_000,
   });
 
-  if (isLoading) return <Skeleton />;
+  if (isLoading) return <Skeleton label={t('os_loading')} />;
 
   if (isError || !order) {
     return (
-      <div className="sf-container py-12">
-        <EmptyState
-          icon={LockKeyhole}
-          title="We can't show this order here"
-          text="This link only works in the browser where the order was placed. You can still follow your order with Track order, using your order number or phone number."
-        >
+      <div className="sf-container py-12" lang={lang}>
+        <EmptyState icon={LockKeyhole} title={t('os_error_title')} text={t('os_error_text')}>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/track-order" className="sf-btn sf-btn--primary">
-              Track order
+              {t('os_track')}
             </Link>
             <Link to="/shop" className="sf-btn sf-btn--ghost">
-              Continue shopping
+              {t('continue_shopping')}
             </Link>
           </div>
         </EmptyState>
@@ -141,31 +136,36 @@ export default function OrderSuccessPage() {
   const { store, social } = settings;
   const call = telHref(store.phone);
   const whatsapp = whatsappHref(social.whatsapp);
-  const whatsappLink = whatsapp ? `${whatsapp}${whatsapp.includes('?') ? '&' : '?'}text=${encodeURIComponent(`Hi, I just placed order ${order.orderNumber}.`)}` : null;
+  const whatsappText = encodeURIComponent(t('os_whatsapp_text', { orderNumber: order.orderNumber }));
+  const whatsappLink = whatsapp ? `${whatsapp}${whatsapp.includes('?') ? '&' : '?'}text=${whatsappText}` : null;
 
   const paid = order.paymentStatus === 'paid';
 
   return (
-    <div className="sf-container max-w-3xl py-10 sm:py-14">
+    <div className="sf-container max-w-3xl py-10 sm:py-14" lang={lang}>
+      <div className="mb-4 flex justify-end">
+        <LanguageSwitcher />
+      </div>
+
       <header className="mb-8 text-center">
         <span className="os-badge">
           <span className="os-badge__dot os-badge__dot--a" aria-hidden="true" />
           <span className="os-badge__dot os-badge__dot--b" aria-hidden="true" />
           <CheckCircle2 className="size-12" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">Thank you{firstName ? `, ${firstName}` : ''}!</h1>
-        <p className="mx-auto mt-3 max-w-md text-ink-soft">Your order is confirmed and we are getting it ready. We will call you shortly if anything needs checking.</p>
+        <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">{firstName ? t('os_thanks_name', { name: firstName }) : t('os_thanks')}</h1>
+        <p className="mx-auto mt-3 max-w-md text-ink-soft">{t('os_intro')}</p>
       </header>
 
       <article className="sf-panel overflow-hidden">
         <div className="os-head">
           <div>
-            <p className="os-head__label">Order number</p>
+            <p className="os-head__label">{t('os_order_number')}</p>
             <p className="os-head__value">{order.orderNumber}</p>
           </div>
           <div className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-1.5">
             <div className="sm:text-right">
-              <p className="os-head__label">Date placed</p>
+              <p className="os-head__label">{t('os_date')}</p>
               <p className="text-sm font-semibold">{formatDate(order.createdAt)}</p>
             </div>
             <CopyButton text={order.orderNumber} />
@@ -178,14 +178,14 @@ export default function OrderSuccessPage() {
               {order.statusLabel || order.status}
             </Chip>
             <Chip tone={paid ? 'ok' : 'warn'} icon={Wallet}>
-              {paid ? 'Paid' : 'Payment on delivery'}
+              {paid ? t('os_paid') : t('os_pay_on_delivery')}
             </Chip>
-            <Chip>{paymentLabel(order.paymentMethod)}</Chip>
+            <Chip>{paymentLabel(order.paymentMethod, t)}</Chip>
           </div>
 
           <section aria-labelledby="os-items">
             <h2 id="os-items" className="co-label">
-              Items ordered ({order.itemCount ?? order.items.length})
+              {t('os_items', { count: order.itemCount ?? order.items.length })}
             </h2>
             <ul className="space-y-2.5">
               {order.items.map((item, index) => {
@@ -220,30 +220,36 @@ export default function OrderSuccessPage() {
 
             <dl className="os-totals">
               <div>
-                <dt>Subtotal</dt>
+                <dt>{t('subtotal')}</dt>
                 <dd>{money(order.subtotal)}</dd>
               </div>
               {order.discount > 0 && (
                 <div className="text-success">
-                  <dt>Discount{order.couponCode ? ` (${order.couponCode})` : ''}</dt>
+                  <dt>
+                    {t('discount')}
+                    {order.couponCode ? ` (${order.couponCode})` : ''}
+                  </dt>
                   <dd>−{money(order.discount)}</dd>
                 </div>
               )}
               <div>
-                <dt>Shipping{order.zone ? ` · ${order.zone}` : ''}</dt>
-                <dd>{order.shippingCost === 0 ? <span className="text-success">Free</span> : money(order.shippingCost)}</dd>
+                <dt>
+                  {t('shipping')}
+                  {order.zone ? ` · ${order.zone}` : ''}
+                </dt>
+                <dd>{order.shippingCost === 0 ? <span className="text-success">{t('free')}</span> : money(order.shippingCost)}</dd>
               </div>
               <div className="os-totals__grand">
-                <dt>Total</dt>
+                <dt>{t('total')}</dt>
                 <dd>{money(order.total)}</dd>
               </div>
             </dl>
           </section>
 
-          <section className="grid gap-3 sm:grid-cols-2" aria-label="Delivery and payment">
+          <section className="grid gap-3 sm:grid-cols-2">
             <div className="os-info">
               <h2 className="co-label flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden="true" /> Delivery to
+                <MapPin className="size-3.5" aria-hidden="true" /> {t('os_delivery_to')}
               </h2>
               <p className="font-bold">{customer.name}</p>
               {customer.phone && <p className="text-sm text-ink-soft">{customer.phone}</p>}
@@ -251,25 +257,25 @@ export default function OrderSuccessPage() {
             </div>
             <div className="os-info">
               <h2 className="co-label flex items-center gap-1.5">
-                <Wallet className="size-3.5" aria-hidden="true" /> Payment
+                <Wallet className="size-3.5" aria-hidden="true" /> {t('os_payment')}
               </h2>
-              <p className="font-bold">{paymentLabel(order.paymentMethod)}</p>
-              <p className="text-sm text-ink-soft">{paid ? 'Paid in full' : `Pay ${money(order.total)} when it arrives`}</p>
-              {order.notes && <p className="mt-2 text-sm text-ink-soft">Note: {order.notes}</p>}
+              <p className="font-bold">{paymentLabel(order.paymentMethod, t)}</p>
+              <p className="text-sm text-ink-soft">{paid ? t('os_paid_full') : t('os_pay_when_arrives', { amount: money(order.total) })}</p>
+              {order.notes && <p className="mt-2 text-sm text-ink-soft">{t('os_note', { note: order.notes })}</p>}
             </div>
           </section>
 
           <section aria-labelledby="os-next">
             <h2 id="os-next" className="co-label flex items-center gap-1.5">
-              <Truck className="size-3.5" aria-hidden="true" /> What happens next
+              <Truck className="size-3.5" aria-hidden="true" /> {t('os_next')}
             </h2>
             <ol className="os-steps">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className={cn('os-step', index < current && 'is-done', index === current && 'is-current')} aria-current={index === current ? 'step' : undefined}>
+              {STEP_KEYS.map((key, index) => (
+                <li key={key} className={cn('os-step', index < current && 'is-done', index === current && 'is-current')} aria-current={index === current ? 'step' : undefined}>
                   <span className="os-step__dot">{index < current ? <Check className="size-4" aria-hidden="true" /> : index + 1}</span>
                   <span>
-                    <b className="block text-sm">{step.title}</b>
-                    <small className="block text-xs leading-snug text-ink-faint">{step.text}</small>
+                    <b className="block text-sm">{t(`${key}_title`)}</b>
+                    <small className="block text-xs leading-snug text-ink-faint">{t(`${key}_text`)}</small>
                   </span>
                 </li>
               ))}
@@ -277,10 +283,10 @@ export default function OrderSuccessPage() {
           </section>
 
           {(call || whatsappLink) && (
-            <section className="os-help" aria-label="Need help">
+            <section className="os-help">
               <div>
-                <p className="font-bold">Need to change something?</p>
-                <p className="text-sm text-ink-soft">Quote your order number {order.orderNumber} and we will help right away.</p>
+                <p className="font-bold">{t('os_help_title')}</p>
+                <p className="text-sm text-ink-soft">{t('os_help_text', { orderNumber: order.orderNumber })}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {call && (
@@ -301,20 +307,20 @@ export default function OrderSuccessPage() {
 
           <div className="flex flex-wrap justify-center gap-3">
             <Link to={`/track-order?query=${encodeURIComponent(order.orderNumber)}`} className="sf-btn sf-btn--ghost">
-              Track order
+              {t('os_track')}
             </Link>
             <Link to="/shop" className="sf-btn sf-btn--primary">
-              Continue shopping
+              {t('continue_shopping')}
             </Link>
           </div>
         </div>
       </article>
 
       {suggestions.length > 0 && (
-        <section className="mt-12" aria-label="More to shop">
+        <section className="mt-12" aria-label={t('os_more_aria')}>
           <SectionHeader
-            eyebrow="While you wait"
-            title={focus ? `More from ${focus.name}` : 'You may also like'}
+            eyebrow={t('os_while_you_wait')}
+            title={focus ? t('os_more_from', { name: focus.name }) : t('os_you_may_like')}
             href={focus ? `/category/${focus.slug}` : '/shop'}
           />
           <ProductGrid products={suggestions} />

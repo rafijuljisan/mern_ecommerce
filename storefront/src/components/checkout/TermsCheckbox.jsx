@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom';
+import useLanguage from '@/hooks/useLanguage';
 
 export default function TermsCheckbox({ ctl }) {
   const { prefix, form, setField, errors } = ctl;
+  const { t } = useLanguage();
+  const before = t('terms_before');
+  const after = t('terms_after');
 
   return (
     <div>
@@ -15,10 +19,11 @@ export default function TermsCheckbox({ ctl }) {
           className="mt-0.5 size-4 shrink-0 accent-[var(--sf-accent-600)]"
         />
         <span>
-          I agree to the{' '}
+          {before && `${before} `}
           <Link to="/policies/terms-conditions" target="_blank" rel="noopener" className="font-semibold text-accent-ink hover:underline">
-            Terms and Conditions
+            {t('terms_link')}
           </Link>
+          {after && ` ${after}`}
         </span>
       </label>
       {errors.agreeTerms && (

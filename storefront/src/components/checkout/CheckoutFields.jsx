@@ -1,3 +1,4 @@
+import useLanguage from '@/hooks/useLanguage';
 import useMoney from '@/hooks/useMoney';
 
 function Field({ id, label, required, error, hint, className, children }) {
@@ -22,6 +23,7 @@ function Field({ id, label, required, error, hint, className, children }) {
 export default function CheckoutFields({ ctl, compact = false }) {
   const { prefix, form, setField, errors, config } = ctl;
   const { fields, zones } = config;
+  const { t } = useLanguage();
   const money = useMoney();
 
   const id = (name) => `${prefix}-${name}`;
@@ -51,44 +53,44 @@ export default function CheckoutFields({ ctl, compact = false }) {
         />
       </div>
 
-      <Field className={wide} id={id('name')} label="Full name" required error={errors.name}>
-        <input {...bind('name')} type="text" autoComplete="name" placeholder="Your full name" />
+      <Field className={wide} id={id('name')} label={t('field_full_name')} required error={errors.name}>
+        <input {...bind('name')} type="text" autoComplete="name" placeholder={t('ph_full_name')} />
       </Field>
 
       {fields.phone.visible && (
-        <Field id={id('phone')} label="Phone number" required={fields.phone.required} error={errors.phone}>
+        <Field id={id('phone')} label={t('field_phone')} required={fields.phone.required} error={errors.phone}>
           <input {...bind('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
         </Field>
       )}
 
       {fields.email.visible && (
-        <Field id={id('email')} label="Email" required={fields.email.required} error={errors.email}>
+        <Field id={id('email')} label={t('field_email')} required={fields.email.required} error={errors.email}>
           <input {...bind('email')} type="email" autoComplete="email" placeholder="you@example.com" />
         </Field>
       )}
 
       {fields.address.visible && (
-        <Field className={wide} id={id('address')} label="Address" required={fields.address.required} error={errors.address}>
-          <textarea {...bind('address')} rows={2} autoComplete="street-address" placeholder="House, road, area" />
+        <Field className={wide} id={id('address')} label={t('field_address')} required={fields.address.required} error={errors.address}>
+          <textarea {...bind('address')} rows={2} autoComplete="street-address" placeholder={t('ph_address')} />
         </Field>
       )}
 
       {fields.city.visible && (
-        <Field id={id('city')} label="City" required={fields.city.required} error={errors.city}>
-          <input {...bind('city')} type="text" autoComplete="address-level2" placeholder="e.g. Dhaka" />
+        <Field id={id('city')} label={t('field_city')} required={fields.city.required} error={errors.city}>
+          <input {...bind('city')} type="text" autoComplete="address-level2" placeholder={t('ph_city')} />
         </Field>
       )}
 
       {fields.postal.visible && (
-        <Field id={id('postalCode')} label="Postal code" required={fields.postal.required} error={errors.postalCode}>
+        <Field id={id('postalCode')} label={t('field_postal')} required={fields.postal.required} error={errors.postalCode}>
           <input {...bind('postalCode')} type="text" inputMode="numeric" autoComplete="postal-code" />
         </Field>
       )}
 
       {fields.zone.visible && zones.length > 0 && (
-        <Field className={wide} id={id('zoneId')} label="Delivery zone" required={fields.zone.required} error={errors.zoneId}>
+        <Field className={wide} id={id('zoneId')} label={t('field_zone')} required={fields.zone.required} error={errors.zoneId}>
           <select {...bind('zoneId')}>
-            {!form.zoneId && <option value="">Choose a zone</option>}
+            {!form.zoneId && <option value="">{t('choose_zone')}</option>}
             {zones.map((zone) => (
               <option key={zone.id} value={zone.id}>
                 {zone.name} · {money(zone.baseCharge)}
@@ -99,14 +101,14 @@ export default function CheckoutFields({ ctl, compact = false }) {
       )}
 
       {fields.weight.visible && (
-        <Field id={id('weightKg')} label="Weight (kg)" required={fields.weight.required} error={errors.weightKg}>
+        <Field id={id('weightKg')} label={t('field_weight')} required={fields.weight.required} error={errors.weightKg}>
           <input {...bind('weightKg')} type="text" inputMode="decimal" />
         </Field>
       )}
 
       {fields.notes.visible && (
-        <Field className={wide} id={id('notes')} label="Order notes" required={fields.notes.required} error={errors.notes}>
-          <textarea {...bind('notes')} rows={2} placeholder="Anything we should know about your delivery?" />
+        <Field className={wide} id={id('notes')} label={t('field_notes')} required={fields.notes.required} error={errors.notes}>
+          <textarea {...bind('notes')} rows={2} placeholder={t('ph_notes')} />
         </Field>
       )}
     </div>

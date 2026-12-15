@@ -1,3 +1,4 @@
+import useLanguage from '@/hooks/useLanguage';
 import useMoney from '@/hooks/useMoney';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +13,7 @@ function Row({ label, children, className }) {
 
 /** Subtotal, discount, shipping and total, exactly as priced by the server. */
 export default function OrderTotals({ quote }) {
+  const { t } = useLanguage();
   const money = useMoney();
   const data = quote.data;
 
@@ -23,23 +25,23 @@ export default function OrderTotals({ quote }) {
 
   return (
     <dl className={cn('space-y-2 text-sm transition-opacity', quote.isFetching && 'opacity-60')} aria-busy={quote.isFetching}>
-      <Row label={`Subtotal (${summary.itemCount} ${summary.itemCount === 1 ? 'item' : 'items'})`}>{money(summary.subtotal)}</Row>
+      <Row label={t('subtotal_items', { count: summary.itemCount })}>{money(summary.subtotal)}</Row>
 
       {summary.discount > 0 && (
-        <Row label={`Discount${coupon?.code ? ` (${coupon.code})` : ''}`} className="text-success">
+        <Row label={`${t('discount')}${coupon?.code ? ` (${coupon.code})` : ''}`} className="text-success">
           −{money(summary.discount)}
         </Row>
       )}
 
-      <Row label={`Shipping${shipping.zone ? ` · ${shipping.zone.name}` : ''}`}>
-        {!shipping.zone ? '—' : summary.shipping === 0 ? <span className="text-success">Free</span> : money(summary.shipping)}
+      <Row label={`${t('shipping')}${shipping.zone ? ` · ${shipping.zone.name}` : ''}`}>
+        {!shipping.zone ? '—' : summary.shipping === 0 ? <span className="text-success">{t('free')}</span> : money(summary.shipping)}
       </Row>
 
       {shipping.amountToFree > 0 && summary.shipping > 0 && (
-        <p className="text-xs text-ink-faint">Add {money(shipping.amountToFree)} more for free delivery.</p>
+        <p className="text-xs text-ink-faint">{t('add_for_free', { amount: money(shipping.amountToFree) })}</p>
       )}
 
-      <Row label="Total" className="border-t border-line pt-3 text-base">
+      <Row label={t('total')} className="border-t border-line pt-3 text-base">
         <span className="text-lg font-bold">{money(summary.total)}</span>
       </Row>
     </dl>

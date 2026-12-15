@@ -106,6 +106,8 @@ export function normalizeSettings(raw = {}) {
     },
     checkout: {
       fullEnabled: bool(raw.full_checkout_enabled, true),
+      banglaEnabled: bool(raw.checkout_bangla_enabled, false),
+      defaultLanguage: pick(raw.checkout_default_language, ['en', 'bn'], 'en'),
     },
     policy: {
       returnDays: int(raw.policy_return_days, 30, 0, 365),

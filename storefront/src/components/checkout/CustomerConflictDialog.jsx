@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import useLanguage from '@/hooks/useLanguage';
 
 /**
  * Shown when the phone number and the email belong to two different customer accounts.
@@ -6,6 +7,7 @@ import { useEffect } from 'react';
  */
 export default function CustomerConflictDialog({ ctl }) {
   const { conflict, resolveConflict, cancelConflict, submitting } = ctl;
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!conflict) return undefined;
@@ -18,28 +20,25 @@ export default function CustomerConflictDialog({ ctl }) {
 
   return (
     <div className="co-modal" role="dialog" aria-modal="true" aria-labelledby="co-conflict-title">
-      <button type="button" className="co-modal__shade" aria-label="Close" tabIndex={-1} onClick={cancelConflict} />
+      <button type="button" className="co-modal__shade" aria-label={t('close')} tabIndex={-1} onClick={cancelConflict} />
       <div className="co-modal__card sf-panel">
         <h2 id="co-conflict-title" className="text-lg">
-          We found two accounts
+          {t('conflict_title')}
         </h2>
-        <p className="mt-2 text-sm text-ink-soft">
-          Your phone number and your email{conflict.maskedEmail ? ` (${conflict.maskedEmail})` : ''} belong to different customer accounts. Which one should this
-          order go to?
-        </p>
+        <p className="mt-2 text-sm text-ink-soft">{t('conflict_text', { masked: conflict.maskedEmail ? ` (${conflict.maskedEmail})` : '' })}</p>
 
         <div className="mt-5 grid gap-2">
           <button type="button" className="sf-btn sf-btn--primary" disabled={submitting} onClick={() => resolveConflict('phone')}>
-            Use the account of my phone number
+            {t('conflict_phone')}
           </button>
           <button type="button" className="sf-btn sf-btn--ghost" disabled={submitting} onClick={() => resolveConflict('email')}>
-            Use the account of my email
+            {t('conflict_email')}
           </button>
           <button type="button" className="sf-btn sf-btn--ghost" disabled={submitting} onClick={() => resolveConflict('new')}>
-            Create a new account
+            {t('conflict_new')}
           </button>
           <button type="button" className="mt-1 text-sm font-semibold text-ink-soft hover:text-ink" onClick={cancelConflict}>
-            Cancel
+            {t('cancel')}
           </button>
         </div>
       </div>

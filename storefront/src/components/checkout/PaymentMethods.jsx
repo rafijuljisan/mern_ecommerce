@@ -1,12 +1,14 @@
+import useLanguage from '@/hooks/useLanguage';
 import { paymentLabel } from '@/lib/checkout';
 
 export default function PaymentMethods({ ctl }) {
   const { prefix, form, setField, errors, config } = ctl;
+  const { t } = useLanguage();
   const methods = config.paymentMethods ?? [];
 
   return (
     <fieldset id={`${prefix}-paymentMethod`} tabIndex={-1} className="outline-none">
-      <legend className="co-label">Payment method</legend>
+      <legend className="co-label">{t('payment_method')}</legend>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {methods.map((method) => (
           <label key={method} className="co-pay">
@@ -18,7 +20,7 @@ export default function PaymentMethods({ ctl }) {
               checked={form.paymentMethod === method}
               onChange={() => setField('paymentMethod', method)}
             />
-            <span>{paymentLabel(method)}</span>
+            <span>{paymentLabel(method, t)}</span>
           </label>
         ))}
       </div>

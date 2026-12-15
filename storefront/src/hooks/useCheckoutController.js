@@ -5,6 +5,7 @@ import { placeOrder } from '@/api/checkout';
 import useCart from '@/hooks/useCart';
 import useCartQuote, { CART_QUOTE_KEY } from '@/hooks/useCartQuote';
 import useCheckoutConfig from '@/hooks/useCheckoutConfig';
+import useLanguage from '@/hooks/useLanguage';
 import useLeadCapture from '@/hooks/useLeadCapture';
 import { FIELD_ORDER, buildOrderPayload, emptyForm, readError, shippingWeight, validateForm } from '@/lib/checkout';
 import { saveOrderToken } from '@/lib/orderToken';
@@ -22,6 +23,7 @@ export default function useCheckoutController({ source, active = true, trackChec
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { lines, clear } = useCart();
+  const { t } = useLanguage();
   const configQuery = useCheckoutConfig(active);
   const config = configQuery.data ?? null;
   const prefix = source === 'quick_checkout' ? 'qc' : 'co';
@@ -95,11 +97,11 @@ export default function useCheckoutController({ source, active = true, trackChec
 
       setMessage('');
       if (!lines.length) {
-        setMessage('Your cart is empty.');
+        setMessage(t('msg_cart_empty'));
         return;
       }
 
-      const found = validateForm(form, config);
+      const found = validateForm(form, config, t);
       if (Object.keys(found).length) {
         setErrors(found);
         focusFirst(found);
@@ -107,7 +109,7 @@ export default function useCheckoutController({ source, active = true, trackChec
       }
 
       if (quote.data?.coupon && !quote.data.coupon.valid) {
-        setMessage('Please fix or remove the coupon code before placing your order.');
+        setMessage(t('msg_fix_coupon'));
         return;
       }
 
@@ -141,7 +143,7 @@ export default function useCheckoutController({ source, active = true, trackChec
         if (info.code === 'CUSTOMER_CONFLICT') {
           setConflict({ maskedEmail: info.maskedEmail });
         } else if (info.code === 'CART_CHANGED' || info.code === 'PRICE_CHANGED') {
-          setMessage(info.code === 'PRICE_CHANGED' ? 'The total changed. Please check the updated prices and place your order again.' : info.message);
+          setMessage(info.code === 'PRICE_CHANGED' ? t('msg_price_changed') : info.message);
           queryClient.invalidateQueries({ queryKey: CART_QUOTE_KEY });
         } else if (info.status === 422 && Object.keys(info.fields).length) {
           const mapped = {};
@@ -154,7 +156,7 @@ export default function useCheckoutController({ source, active = true, trackChec
           if (general || !Object.keys(mapped).length) setMessage(general || info.message);
           focusFirst(mapped);
         } else {
-          setMessage(info.message);
+          setMessage(info.hasServerMessage ? info.message : t(info.status ? 'error_generic' : 'error_network'));
         }
       } finally {
         busy.current = false;
@@ -163,7 +165,7 @@ export default function useCheckoutController({ source, active = true, trackChec
     },
     // focusFirst only reads `prefix`, which never changes for a mounted controller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [config, form, lines, quote.data, quote.isCurrent, appliedCoupon, clear, navigate, queryClient, onPlaced]
+    [config, form, lines, quote.data, quote.isCurrent, appliedCoupon, clear, navigate, queryClient, onPlaced, t]
   );
 
   const resolveConflict = useCallback(

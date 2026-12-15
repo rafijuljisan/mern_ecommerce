@@ -8,6 +8,7 @@ import CheckoutSummary from '@/components/checkout/CheckoutSummary';
 import CouponBox from '@/components/checkout/CouponBox';
 import CustomerConflictDialog from '@/components/checkout/CustomerConflictDialog';
 import FormMessage from '@/components/checkout/FormMessage';
+import LanguageSwitcher from '@/components/checkout/LanguageSwitcher';
 import OrderTotals from '@/components/checkout/OrderTotals';
 import PaymentMethods from '@/components/checkout/PaymentMethods';
 import PlaceOrderButton from '@/components/checkout/PlaceOrderButton';
@@ -15,6 +16,7 @@ import TermsCheckbox from '@/components/checkout/TermsCheckbox';
 import { CART_PATH, CHECKOUT_PATH } from '@/config/navigation';
 import useCart from '@/hooks/useCart';
 import useCheckoutController from '@/hooks/useCheckoutController';
+import useLanguage from '@/hooks/useLanguage';
 import useMoney from '@/hooks/useMoney';
 import useQuickCheckout from '@/hooks/useQuickCheckout';
 import useSettings from '@/hooks/useSettings';
@@ -23,14 +25,16 @@ import { indexQuote, localKey } from '@/lib/checkout';
 const FORM_ID = 'qc-form';
 
 function Empty({ onClose }) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
       <span className="flex size-14 items-center justify-center rounded-full bg-accent-100 text-accent-ink">
         <ShoppingBag className="size-6" aria-hidden="true" />
       </span>
-      <p className="font-semibold">Your cart is empty.</p>
+      <p className="font-semibold">{t('cart_empty_short')}</p>
       <Link to="/shop" onClick={onClose} className="text-sm font-bold text-accent-ink hover:underline">
-        Continue shopping →
+        {t('continue_shopping_arrow')}
       </Link>
     </div>
   );
@@ -44,6 +48,7 @@ function Empty({ onClose }) {
 export default function QuickCheckoutDrawer() {
   const { open, step, setStep, close } = useQuickCheckout();
   const { settings } = useSettings();
+  const { lang, t } = useLanguage();
   const { setQuantity, remove } = useCart();
   const money = useMoney();
   const { pathname } = useLocation();
@@ -86,20 +91,31 @@ export default function QuickCheckoutDrawer() {
     <>
       <div className="co-backdrop" onClick={close} aria-hidden="true" />
 
-      <aside ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={step === 'form' && !empty ? 'Checkout' : 'Shopping cart'} className="co-drawer">
+      <aside
+        ref={panel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        lang={lang}
+        aria-label={step === 'form' && !empty ? t('checkout') : t('shopping_cart')}
+        className="co-drawer"
+      >
         <header className="co-drawer__head">
           {step === 'form' && !empty ? (
             <button type="button" onClick={() => setStep('cart')} className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide hover:text-accent-ink">
               <ArrowLeft className="size-5" aria-hidden="true" />
-              Checkout
+              {t('checkout')}
             </button>
           ) : (
-            <h2 className="text-sm font-bold uppercase tracking-wide">Shopping cart</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wide">{t('shopping_cart')}</h2>
           )}
-          <button type="button" onClick={close} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink">
-            Close
-            <X className="size-5" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <button type="button" onClick={close} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink">
+              {t('close')}
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </header>
 
         {empty ? (
@@ -118,16 +134,16 @@ export default function QuickCheckoutDrawer() {
 
             <footer className="co-drawer__foot space-y-3">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-ink-soft">Subtotal</span>
+                <span className="text-sm text-ink-soft">{t('subtotal')}</span>
                 <span className="text-lg font-bold tabular-nums">{money(subtotal)}</span>
               </div>
-              {blocked && <p className="text-xs text-danger">Remove the unavailable items to continue.</p>}
+              {blocked && <p className="text-xs text-danger">{t('remove_unavailable_short')}</p>}
               <button type="button" className="sf-btn sf-btn--primary sf-btn--lg sf-btn--block" disabled={blocked} onClick={() => setStep('form')}>
-                Checkout
+                {t('checkout')}
               </button>
               {fullEnabled && (
                 <Link to={CART_PATH} className="block text-center text-sm font-semibold text-accent-ink hover:underline">
-                  View full cart
+                  {t('view_full_cart')}
                 </Link>
               )}
             </footer>
@@ -135,13 +151,13 @@ export default function QuickCheckoutDrawer() {
         ) : configQuery.isError ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
             <RefreshCw className="size-6 text-ink-faint" aria-hidden="true" />
-            <p className="font-semibold">Could not load checkout</p>
+            <p className="font-semibold">{t('checkout_load_error_title')}</p>
             <button type="button" className="sf-btn sf-btn--primary" onClick={() => configQuery.refetch()}>
-              Try again
+              {t('try_again')}
             </button>
           </div>
         ) : !config ? (
-          <div className="co-drawer__body space-y-3" aria-busy="true" aria-label="Loading checkout">
+          <div className="co-drawer__body space-y-3" aria-busy="true" aria-label={t('loading_checkout')}>
             <div className="h-24 animate-pulse rounded-card bg-sunken" />
             <div className="h-64 animate-pulse rounded-card bg-sunken" />
           </div>
@@ -175,9 +191,9 @@ export default function QuickCheckoutDrawer() {
               <PlaceOrderButton ctl={ctl} form={FORM_ID} />
               {fullEnabled && (
                 <p className="text-center text-xs text-ink-faint">
-                  Prefer the full form?{' '}
+                  {t('prefer_full_form')}{' '}
                   <Link to={CHECKOUT_PATH} className="font-bold text-accent-ink hover:underline">
-                    Go to full checkout →
+                    {t('go_full_checkout')}
                   </Link>
                 </p>
               )}

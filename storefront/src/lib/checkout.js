@@ -13,8 +13,12 @@ const PAYMENT_LABELS = {
   bank: 'Bank transfer',
 };
 
-export const paymentLabel = (method) =>
-  PAYMENT_LABELS[String(method).toLowerCase()] ?? String(method).replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+/** Pass `t` to get the Bangla name when the customer is reading Bangla. */
+export const paymentLabel = (method, t) => {
+  const key = String(method).toLowerCase();
+  if (t && Object.hasOwn(PAYMENT_LABELS, key)) return t(`pay_${key}`);
+  return PAYMENT_LABELS[key] ?? String(method).replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+};
 
 /* ------------------------------------------------ phone ------------------------------------------------ */
 
@@ -50,45 +54,45 @@ export const FIELD_ORDER = ['name', 'phone', 'email', 'address', 'city', 'postal
 const trimmed = (value) => String(value ?? '').trim();
 
 /** Client-side mirror of the server rules (the server stays the authority). Returns { field: message }. */
-export function validateForm(form, config) {
+export function validateForm(form, config, t) {
   const f = config.fields;
   const errors = {};
 
-  if (!trimmed(form.name)) errors.name = 'Name is required';
+  if (!trimmed(form.name)) errors.name = t('v_name_required');
 
-  const check = (key, field, label, test) => {
+  const check = (key, field, labelKey, test) => {
     if (!f[key].visible) return;
     const value = trimmed(form[field]);
     if (!value) {
-      if (f[key].required) errors[field] = `${label} is required`;
+      if (f[key].required) errors[field] = t('v_required', { label: t(labelKey) });
       return;
     }
     const problem = test?.(value);
     if (problem) errors[field] = problem;
   };
 
-  check('phone', 'phone', 'Phone number', (v) => (isValidBdPhone(v) ? '' : 'Please enter a valid phone number (e.g. 01XXXXXXXXX).'));
-  check('email', 'email', 'Email', (v) => (EMAIL.test(v) ? '' : 'Enter a valid email address'));
-  check('address', 'address', 'Address');
-  check('city', 'city', 'City');
-  check('postal', 'postalCode', 'Postal code');
-  check('notes', 'notes', 'Notes');
+  check('phone', 'phone', 'field_phone', (v) => (isValidBdPhone(v) ? '' : t('v_phone')));
+  check('email', 'email', 'field_email', (v) => (EMAIL.test(v) ? '' : t('v_email')));
+  check('address', 'address', 'field_address');
+  check('city', 'city', 'field_city');
+  check('postal', 'postalCode', 'field_postal');
+  check('notes', 'notes', 'field_notes');
 
   if (f.zone.visible && f.zone.required && config.zones.length > 0 && !form.zoneId) {
-    errors.zoneId = 'Please choose a delivery zone';
+    errors.zoneId = t('v_zone');
   }
 
   if (f.weight.visible) {
     const weight = trimmed(form.weightKg);
     if (!weight) {
-      if (f.weight.required) errors.weightKg = 'Weight is required';
+      if (f.weight.required) errors.weightKg = t('v_required', { label: t('field_weight') });
     } else if (!(Number(weight) >= 0)) {
-      errors.weightKg = 'Enter a valid weight in kg';
+      errors.weightKg = t('v_weight_invalid');
     }
   }
 
-  if (!form.paymentMethod) errors.paymentMethod = 'Choose a payment method';
-  if (!form.agreeTerms) errors.agreeTerms = 'Please agree to the Terms and Conditions to place your order.';
+  if (!form.paymentMethod) errors.paymentMethod = t('v_payment');
+  if (!form.agreeTerms) errors.agreeTerms = t('err_agree_terms');
 
   return errors;
 }
@@ -197,5 +201,6 @@ export function readError(error) {
     message: data.message || (response ? 'Something went wrong. Please try again.' : 'Could not reach the store. Check your connection and try again.'),
     fields,
     maskedEmail: data.maskedEmail ?? null,
+    hasServerMessage: Boolean(data.message), // false: the text above is our own English fallback
   };
 }

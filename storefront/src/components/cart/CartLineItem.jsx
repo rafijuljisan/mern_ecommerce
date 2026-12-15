@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Minus, Plus, Trash2 } from 'lucide-react';
+import useLanguage from '@/hooks/useLanguage';
 import useMoney from '@/hooks/useMoney';
 import { MAX_LINE_QTY } from '@/lib/cart';
 import { localKey } from '@/lib/checkout';
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils';
  * (current price, stock warnings). Prices shown are the server's whenever it has answered.
  */
 export default function CartLineItem({ line, priced, compact = false, onQuantity, onRemove }) {
+  const { t } = useLanguage();
   const money = useMoney();
   const key = localKey(line);
 
@@ -33,12 +35,12 @@ export default function CartLineItem({ line, priced, compact = false, onQuantity
         {variant && <p className="truncate text-xs text-ink-faint">{variant}</p>}
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <div className="co-qty" role="group" aria-label={`Quantity of ${line.name}`}>
-            <button type="button" onClick={() => onQuantity(key, line.quantity - 1)} disabled={line.quantity <= 1} aria-label="Decrease quantity">
+          <div className="co-qty" role="group" aria-label={t('qty_of', { name: line.name })}>
+            <button type="button" onClick={() => onQuantity(key, line.quantity - 1)} disabled={line.quantity <= 1} aria-label={t('qty_decrease')}>
               <Minus className="size-3.5" aria-hidden="true" />
             </button>
             <span aria-live="polite">{line.quantity}</span>
-            <button type="button" onClick={() => onQuantity(key, line.quantity + 1)} disabled={line.quantity >= MAX_LINE_QTY} aria-label="Increase quantity">
+            <button type="button" onClick={() => onQuantity(key, line.quantity + 1)} disabled={line.quantity >= MAX_LINE_QTY} aria-label={t('qty_increase')}>
               <Plus className="size-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -59,7 +61,7 @@ export default function CartLineItem({ line, priced, compact = false, onQuantity
 
       <div className="flex shrink-0 flex-col items-end gap-2">
         <span className="text-sm font-bold tabular-nums">{ok ? money(total) : '—'}</span>
-        <button type="button" onClick={() => onRemove(key)} aria-label={`Remove ${line.name}`} className="text-ink-faint transition hover:text-danger">
+        <button type="button" onClick={() => onRemove(key)} aria-label={t('remove_item', { name: line.name })} className="text-ink-faint transition hover:text-danger">
           <Trash2 className="size-[1.125rem]" aria-hidden="true" />
         </button>
       </div>
