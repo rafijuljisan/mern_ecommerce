@@ -12,12 +12,14 @@ import {
   setPasswordSchema,
 } from './account.schema.js';
 import * as c from './account.controller.js';
+import { downloadInvoice, invoiceLimiter } from './account.invoice.js';
 
 /** Everything a logged-in customer can do in "My Dashboard". */
 const router = Router();
 router.use(authenticate);
 
 router.get('/orders', c.orders);
+router.get('/orders/:id/invoice', invoiceLimiter, validate({ params: idParams }), downloadInvoice);
 
 router.patch('/profile', validate(profileSchema), c.updateProfile);
 router.post('/avatar', imageUpload, c.updateAvatar); // multipart, field "files"

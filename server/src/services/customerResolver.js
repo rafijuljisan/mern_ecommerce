@@ -49,6 +49,7 @@ async function create({ name, email, phone }, session) {
         phone: phone ?? undefined,
         password: rand(24), // never used to log in; hashed by the model
         isAdmin: false,
+        isGuest: true, // registering with this email claims the account (see guestAccounts.js)
       },
     ],
     { session }

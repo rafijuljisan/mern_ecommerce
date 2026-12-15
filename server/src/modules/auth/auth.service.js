@@ -7,6 +7,8 @@ import { signAccessToken, signChallengeToken, signRefreshToken, verifyChallengeT
 import { availableIn, clear, hit, tooManyAttempts } from '../../utils/rateLimiter.js';
 import { recordLoginAttempt } from '../../services/loginAttempts.js';
 import { isEnabled as twoFactorEnabled, verifyChallenge } from '../twoFactor/twoFactor.service.js';
+import { canClaimGuestAccount, claimGuestAccount, linkGuestOrders } from '../../services/guestAccounts.js';
+import { normalizeBdPhone } from '../../utils/bdPhone.js';
 
 const INVALID_CREDENTIALS = 'These credentials do not match our records';
 
@@ -24,9 +26,16 @@ export function toPublicUser(user) {
     isAdmin: user.isAdmin,
     emailVerified: Boolean(user.emailVerifiedAt),
     twoFactorEnabled: Boolean(user.twoFactor?.confirmedAt),
+    deletionRequestedAt: user.deletionRequestedAt ?? null,
     role: user.role && typeof user.role === 'object' ? { name: user.role.name, slug: user.role.slug } : null,
     isSuperAdmin: user.isSuperAdmin(),
     canAccessAdmin: user.hasAdminAccess(),
+    // Which app this person belongs to, decided here once so the admin panel and the storefront always agree.
+    portal: user.isStaff() ? 'admin' : 'customer',
+    // Customers land through the storefront's /auth/callback page, which picks the session up from the cookie.
+    portalUrl: user.isStaff()
+      ? env.adminUrl
+      : `${env.storefrontUrl}/auth/callback?${new URLSearchParams({ status: 'ok', next: '/account' })}`,
     canAccessFinance: user.hasFinanceAccess(),
     // Super admins bypass every permission check, so the UI gets the full list.
     permissions: user.isAdmin ? ALL_PERMISSIONS : user.getAllPermissions(),
@@ -45,12 +54,23 @@ async function loadWithRole(id) {
 }
 
 export async function register({ name, email, phone, password }) {
-  const exists = await User.exists({ email });
-  if (exists) throw ApiError.conflict('An account with this email already exists');
+  const existing = await User.findOne({ email });
 
-  const created = await User.create({ name, email, phone, password });
+  if (existing) {
+    // A guest checkout already created this account: registering with its email claims it.
+    if (!canClaimGuestAccount(existing)) throw ApiError.conflict('An account with this email already exists');
+
+    await claimGuestAccount(existing, { name, phone, password });
+    await linkGuestOrders(existing);
+
+    const claimed = await loadWithRole(existing.id);
+    return { user: toPublicUser(claimed), ...issueTokens(claimed) };
+  }
+
+  const created = await User.create({ name, email, phone: phone ? (normalizeBdPhone(phone) ?? undefined) : undefined, password });
+  await linkGuestOrders(created); // old orders placed with this email and no account (Laravel: RegisteredUserController)
+
   const user = await loadWithRole(created.id);
-
   return { user: toPublicUser(user), ...issueTokens(user) };
 }
 

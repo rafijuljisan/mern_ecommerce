@@ -4,6 +4,8 @@ import { validate } from '../../middleware/validate.js';
 import { authenticate } from '../../middleware/auth.js';
 import { loginSchema, passwordSetupSchema, passwordTokenParams, registerSchema, twoFactorChallengeSchema } from './auth.schema.js';
 import * as controller from './auth.controller.js';
+import { forgotPasswordSchema } from './auth.customer.schema.js';
+import * as customer from './auth.customer.controller.js';
 
 const router = Router();
 
@@ -24,5 +26,11 @@ router.post('/logout-all', authenticate, controller.logoutAll);
 router.get('/me', authenticate, controller.me);
 router.get('/password-setup/:token', authLimiter, validate(passwordTokenParams), controller.passwordSetupInfo);
 router.post('/password-setup', authLimiter, validate(passwordSetupSchema), controller.passwordSetup);
+
+// Customer extras: forgot password and Google / Facebook sign-in.
+router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), customer.forgotPassword);
+router.get('/providers', customer.providers);
+router.get('/social/:provider/redirect', authLimiter, customer.socialRedirect);
+router.get('/social/:provider/callback', authLimiter, customer.socialCallback);
 
 export default router;

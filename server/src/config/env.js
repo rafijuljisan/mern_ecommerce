@@ -53,6 +53,16 @@ const schema = z.object({
   // (if empty it is derived from JWT_REFRESH_SECRET, which then must never change).
   TWO_FACTOR_KEY: z.string().default(''),
   TWO_FACTOR_ISSUER: z.string().default('LikeyShop'),
+  // Customer accounts. Registering with the email of a checkout-created guest account claims it (set false to turn that off).
+  CLAIM_GUEST_ACCOUNTS: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
+  // How long a customer's "forgot password" link stays valid.
+  CUSTOMER_RESET_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
+  // Public address of this API, used in the Google / Facebook callback URL. Empty = STOREFRONT_URL + /api.
+  API_PUBLIC_URL: z.string().default(''),
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+  FACEBOOK_APP_ID: z.string().default(''),
+  FACEBOOK_APP_SECRET: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -74,5 +84,6 @@ export const env = {
   assetBaseUrl: data.ASSET_BASE_URL.replace(/\/+$/, ''),
   storefrontUrl: data.STOREFRONT_URL.replace(/\/+$/, ''),
   adminUrl: data.ADMIN_URL.replace(/\/+$/, ''),
+  apiPublicUrl: (data.API_PUBLIC_URL || `${data.STOREFRONT_URL}/api`).replace(/\/+$/, ''),
   mailEnabled: Boolean(data.SMTP_HOST && data.MAIL_FROM_ADDRESS),
 };

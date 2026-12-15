@@ -8,7 +8,7 @@ import { escapeHtml, sendMail } from './mailer.js';
 
 const INVALID_LINK = 'This link is invalid or has expired. Ask an administrator for a new one.';
 
-const hashToken = (raw) => crypto.createHash('sha256').update(String(raw)).digest('hex');
+export const hashToken = (raw) => crypto.createHash('sha256').update(String(raw)).digest('hex');
 
 /**
  * Creates a fresh one-time password link for the user. Earlier unused links stop working.

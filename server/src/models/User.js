@@ -32,6 +32,9 @@ const userSchema = new mongoose.Schema(
     tokenVersion: { type: Number, default: 0 }, // bump to revoke all sessions
     deletionRequestedAt: { type: Date },
 
+    // Created by guest checkout and never claimed. Cleared the moment any password is set (see the pre-save hook).
+    isGuest: { type: Boolean, default: false },
+
     legacyId: { type: Number, index: true, sparse: true }, // users.id from the Laravel DB
   },
   { timestamps: true }
@@ -42,6 +45,8 @@ userSchema.index({ provider: 1, providerId: 1 }, { sparse: true });
 userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('password') || !this.password) return;
   this.password = await bcrypt.hash(this.password, 12);
+  // A password set on an existing account (claim, reset, invite, change) means a person owns it now.
+  if (!this.isNew) this.isGuest = false;
 });
 
 userSchema.methods.comparePassword = function comparePassword(plain) {
@@ -73,6 +78,15 @@ userSchema.methods.can = function can(permission) {
 /** May enter the admin area at all: a super admin, or anyone holding at least one permission (IsAdmin middleware). */
 userSchema.methods.hasAdminAccess = function hasAdminAccess() {
   return this.isAdmin || this.getAllPermissions().length > 0;
+};
+
+/**
+ * Staff = anyone who is not a plain customer: a super admin, anyone with a role assigned, or anyone holding a
+ * direct permission. Decides which app (admin panel or storefront) a signed-in user belongs to.
+ * Kept separate from hasAdminAccess() so API authorization does not change.
+ */
+userSchema.methods.isStaff = function isStaff() {
+  return Boolean(this.isAdmin || this.role || (this.permissions?.length ?? 0) > 0);
 };
 
 /** May enter Finance: a super admin, or anyone holding a finance_* permission (FinanceAccess middleware). */

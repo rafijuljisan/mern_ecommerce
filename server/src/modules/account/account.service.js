@@ -21,7 +21,7 @@ const loadUser = async (id) => User.findById(id).populate('role', 'name slug per
 export async function listOrders(userId) {
   const orders = await Order.find({ user: userId })
     .sort({ createdAt: -1 })
-    .select('orderNumber status paymentMethod paymentStatus items subtotal shippingCost discount total shippingZone courier trackingNumber trackingUrl shippingAddress city createdAt')
+    .select('orderNumber status paymentMethod paymentStatus items subtotal shippingCost discount total shippingZone courier trackingNumber trackingUrl shippingAddress city customerName weightKg createdAt')
     .populate('shippingZone', 'name')
     .lean();
 
@@ -55,6 +55,8 @@ export async function listOrders(userId) {
     discount: o.discount ?? 0,
     total: o.total,
     zone: o.shippingZone?.name ?? null,
+    customerName: o.customerName ?? null,
+    weightKg: o.weightKg ?? null,
     address: o.shippingAddress ?? null,
     city: o.city ?? null,
     courier: o.courier ?? null,
